@@ -459,10 +459,14 @@ let
     # INVENTORY: flake.17.1
     "flake.17.1" =
       builtins.attrNames self.hydraJobs == [ "x86_64-linux" ]
-      && builtins.attrNames self.hydraJobs.x86_64-linux == builtins.attrNames self.checks.x86_64-linux
-      && lib.hasInfix "hydraJobs.x86_64-linux = self.checks.x86_64-linux;" (
-        builtins.readFile ../../flake.nix
-      );
+      &&
+        builtins.attrNames self.hydraJobs.x86_64-linux == [
+          "checks"
+          "full"
+        ]
+      &&
+        builtins.attrNames self.hydraJobs.x86_64-linux.checks == builtins.attrNames self.checks.x86_64-linux
+      && lib.hasInfix "hydraJobs.x86_64-linux" (builtins.readFile ../../flake.nix);
 
     # INVENTORY: flake.17.2
     "flake.17.2" = !(self.hydraJobs ? i686-linux);
