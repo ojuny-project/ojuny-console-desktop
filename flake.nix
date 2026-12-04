@@ -63,19 +63,29 @@
         homeManagerModules.default = self.modules.homeManager.ojuny-console;
         homeModules.default = self.modules.homeManager.ojuny-console;
         lib.annotationCheck = import ./lib/mk-annotation-check.nix { inherit lib; };
-        hydraJobs.x86_64-linux = {
-          full = hydraPkgs.linkFarm "ojuny-console-full" (
+        hydraJobs.x86_64-linux =
+          builtins.listToAttrs (
+            map (name: { name = name; value = self.packages.x86_64-linux.${name}; }) hydraPackageNames
+          )
+          // builtins.listToAttrs (
             map (name: {
-              name = "package-${name}";
-              path = self.packages.x86_64-linux.${name};
-            }) hydraPackageNames
-            ++ map (name: {
-              name = "nixos-${name}";
-              path = self.nixosConfigurations.${name}.config.system.build.toplevel;
+              name = "system-${name}";
+              value = self.nixosConfigurations.${name}.config.system.build.toplevel;
             }) hydraConfigNames
-          );
-          checks = self.checks.x86_64-linux;
-        };
+          )
+          // {
+            full = hydraPkgs.linkFarm "ojuny-console-full" (
+              map (name: {
+                name = "package-${name}";
+                path = self.packages.x86_64-linux.${name};
+              }) hydraPackageNames
+              ++ map (name: {
+                name = "nixos-${name}";
+                path = self.nixosConfigurations.${name}.config.system.build.toplevel;
+              }) hydraConfigNames
+            );
+            checks = self.checks.x86_64-linux;
+          };
       };
     };
 }
