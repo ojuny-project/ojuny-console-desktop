@@ -8,6 +8,7 @@ in
 testPkgs.testers.nixosTest {
   name = "ojuny-console-session";
 
+  # INVENTORY: flake.1.4
   nodes.machine =
     { ... }:
     {
@@ -25,7 +26,9 @@ testPkgs.testers.nixosTest {
       };
 
       desktop.ojuny.console = {
+        # INVENTORY: nixos.2.1
         enable = true;
+        # INVENTORY: nixos.6.2
         autoLogin = {
           enable = true;
           user = "player";
@@ -35,7 +38,9 @@ testPkgs.testers.nixosTest {
 
   testScript = ''
     machine.wait_for_unit("multi-user.target")
+    # INVENTORY: flake.9.3
     machine.succeed("test -f /run/current-system/sw/share/wayland-sessions/ojuny-console.desktop")
+    # INVENTORY: flake.9.4
     machine.fail("test -e /run/current-system/sw/share/wayland-sessions/steam.desktop")
     machine.succeed("grep -q 'ojuny-console-session' /run/current-system/sw/share/wayland-sessions/ojuny-console.desktop")
   '';

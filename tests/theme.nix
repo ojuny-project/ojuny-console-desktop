@@ -1,6 +1,7 @@
 { pkgs, lib }:
 let
   colorLib = import ../lib/theme-colors.nix { inherit lib; };
+  # INVENTORY: flake.6.1
   theme = (pkgs.callPackage ../packages/millennium-theme { }) {
     colors = colorLib.palette;
   };
@@ -11,13 +12,22 @@ pkgs.runCommand "check-ojuny-console-theme"
     nativeBuildInputs = [ pkgs.python3 ];
   }
   ''
+    # INVENTORY: theme.6.1
     test -f ${themeDir}/skin.json
     test -f ${themeDir}/bigpicture.custom.css
     test -f ${themeDir}/webkit.css
+    # INVENTORY: theme.6.2
+    test -f ${themeDir}/header.svg
+    # INVENTORY: theme.6.3
+    test "$(ls ${theme}/share/millennium/themes)" = "ojuny-console"
+    # INVENTORY: theme.2.1
     python3 -m json.tool ${themeDir}/skin.json > /dev/null
+    # INVENTORY: theme.2.3
     grep -q '"UseDefaultPatches":true' ${themeDir}/skin.json
     grep -q '"Steam-WebKit":"webkit.css"' ${themeDir}/skin.json
+    # INVENTORY: theme.3.1
     grep -q -- '--SystemAccentColor' ${themeDir}/bigpicture.custom.css
+    # INVENTORY: theme.4.1
     grep -q -- 'color-scheme: dark' ${themeDir}/webkit.css
     touch $out
   ''

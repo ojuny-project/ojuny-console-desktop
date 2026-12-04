@@ -5,10 +5,14 @@ pkgs.runCommand "check-option-annotation-placement"
   }
   ''
     set +e
+    # INVENTORY: flake.13.1
+    # INVENTORY: gate.3.3
+    # INVENTORY: flake.13.2
     python3 ${../lib/annotation-gate.py} ${./fixtures/annotations-good.nix}
     good=$?
     python3 ${../lib/annotation-gate.py} ${./fixtures/annotations-good-string.nix}
     good_string=$?
+    # INVENTORY: flake.13.3
     python3 ${../lib/annotation-gate.py} ${./fixtures/annotations-bad-list.nix}
     bad_list=$?
     python3 ${../lib/annotation-gate.py} ${./fixtures/annotations-bad-mkmerge.nix}

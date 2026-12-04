@@ -53,6 +53,7 @@
         homeManagerModules.default = self.modules.homeManager.ojuny-console;
         homeModules.default = self.modules.homeManager.ojuny-console;
         lib.annotationCheck = import ./lib/mk-annotation-check.nix { inherit lib; };
+        hydraJobs.x86_64-linux = self.checks.x86_64-linux;
       };
     };
 }

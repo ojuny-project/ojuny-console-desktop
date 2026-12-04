@@ -1,0 +1,57 @@
+{
+  pkgs,
+  lib,
+  module,
+}:
+let
+  fakeSteam = pkgs.callPackage (
+    {
+      stdenv,
+      extraEnv ? { },
+      ...
+    }:
+    stdenv.mkDerivation {
+      pname = "fake-steam";
+      version = "0";
+
+      dontUnpack = true;
+
+      installPhase = ''
+        mkdir -p "$out/bin"
+        touch "$out/bin/steam"
+        chmod +x "$out/bin/steam"
+      '';
+    }
+  ) { };
+
+  system = lib.nixosSystem {
+    system = pkgs.stdenv.hostPlatform.system;
+    modules = [
+      module
+      {
+        system.stateVersion = "26.05";
+
+        fileSystems."/" = {
+          device = "/dev/vda1";
+          fsType = "ext4";
+        };
+
+        desktop.ojuny.console = {
+          enable = true;
+          steam.package = fakeSteam;
+        };
+      }
+    ];
+  };
+
+  session = builtins.head system.config.services.displayManager.sessionPackages;
+  desktopFile = "${session}/share/wayland-sessions/ojuny-console.desktop";
+in
+pkgs.runCommand "check-ojuny-console-nixos-session" { } ''
+  # INVENTORY: nixos.2.5
+  grep -F 'Comment=Ojuny Console (Steam Big Picture)' ${desktopFile}
+  grep -E '^Exec=.*/bin/ojuny-console-session$' ${desktopFile}
+  grep -F 'DesktopNames=gamescope;' ${desktopFile}
+  grep -F 'Type=Application' ${desktopFile}
+  touch $out
+''
