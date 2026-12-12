@@ -5,7 +5,7 @@ let
     config.allowUnfree = true;
   };
 in
-testPkgs.testers.nixosTest {
+(testPkgs.testers.nixosTest {
   name = "ojuny-console-session";
 
   # INVENTORY: flake.1.4
@@ -44,4 +44,4 @@ testPkgs.testers.nixosTest {
     machine.fail("test -e /run/current-system/sw/share/wayland-sessions/steam.desktop")
     machine.succeed("grep -q 'ojuny-console-session' /run/current-system/sw/share/wayland-sessions/ojuny-console.desktop")
   '';
-}
+}).overrideTestDerivation (test: test // { name = "ojuny-console-session"; })

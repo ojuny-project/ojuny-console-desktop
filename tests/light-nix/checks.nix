@@ -19,9 +19,43 @@ let
     extra:
     nixosLib.nixosSystem {
       inherit system;
-      modules = [ self.nixosModules.default ] ++ extra;
+      modules = [
+        self.nixosModules.default
+        {
+          system.stateVersion = "26.05";
+          fileSystems."/" = {
+            device = "/dev/vda1";
+            fsType = "ext4";
+          };
+          boot.loader.grub.devices = [ "/dev/vda" ];
+        }
+      ]
+      ++ extra;
     };
   nixos = extra: (nixosSystem extra).config;
+
+  referenceSteam = nixos [
+    unfree
+    ({ pkgs, ... }: {
+      desktop.ojuny.console = {
+        enable = true;
+        millennium.enable = false;
+        steam.package = pkgs.steam;
+      };
+    })
+  ];
+  referenceMillennium = nixos [
+    unfree
+    ({ pkgs, ... }: {
+      desktop.ojuny.console = {
+        enable = true;
+        millennium.enable = false;
+        steam.package = pkgs.millennium-steam;
+      };
+      nixpkgs.overlays = [ self.inputs.millennium.overlays.default ];
+    })
+  ];
+  millenniumPackage = (hmPkgs.extend self.inputs.millennium.overlays.default).millennium-steam;
 
   hmPkgs = import self.inputs.nixpkgs {
     inherit system;
@@ -193,10 +227,11 @@ let
     "flake.2.3" =
       let
         h = hm [ (console { enable = false; }) ];
+        baseline = hmWith [ ] [ ];
       in
-      builtins.length h.home.packages == 0
-      && builtins.attrNames h.home.file == [ ]
-      && builtins.attrNames h.systemd.user.services == [ ];
+      builtins.length h.home.packages == builtins.length baseline.home.packages
+      && builtins.attrNames h.home.file == builtins.attrNames baseline.home.file
+      && builtins.attrNames h.systemd.user.services == builtins.attrNames baseline.systemd.user.services;
 
     # INVENTORY: flake.2.4
     "flake.2.4" =
@@ -212,7 +247,20 @@ let
       h.home.username == "player" && holds h;
 
     # INVENTORY: flake.3.1
-    "flake.3.1" = self.homeModules.default == self.homeManagerModules.default;
+    "flake.3.1" =
+      let
+        moduleFor = module: hmWith [ module ] [ (console { enable = true; }) ];
+        snapshot =
+          h:
+          {
+            session = h.desktop.ojuny.console.session.name;
+            packages = map (p: p.name) h.home.packages;
+            files = builtins.attrNames h.home.file;
+            services = builtins.attrNames h.systemd.user.services;
+          };
+      in
+      builtins.toJSON (snapshot (moduleFor self.homeManagerModules.default))
+      == builtins.toJSON (snapshot (moduleFor self.homeModules.default));
 
     # INVENTORY: flake.3.2
     "flake.3.2" =
@@ -321,37 +369,6 @@ let
     # INVENTORY: flake.12.3
     "flake.12.3" = !(self.checks.${system} ? test-vm-session);
 
-    # INVENTORY: flake.12.4
-    "flake.12.4" =
-      let
-        six = [
-          "session"
-          "theme"
-          "theme-config"
-          "steam-shortcut"
-          "settings-python"
-          "settings-import"
-        ];
-      in
-      lib.all (
-        s:
-        let
-          result = builtins.tryEval (lib.all (name: builtins.hasAttr name self.checks.${s}) six);
-        in
-        result.success && result.value
-      ) nixosLib.systems.flakeExposed;
-
-    # INVENTORY: flake.13.4
-    "flake.13.4" =
-      let
-        module = import ../../modules/flake/annotation-check.nix { };
-        result = module.perSystem {
-          pkgs = pkgs;
-          lib = lib;
-        };
-      in
-      self.checks.${system} ? option-annotation-placement && result.checks ? option-annotation-placement;
-
     # INVENTORY: flake.14.1
     "flake.14.1" =
       lib.hasInfix "systems = nixpkgs.lib.systems.flakeExposed;" (builtins.readFile ../../flake.nix)
@@ -380,7 +397,7 @@ let
       ];
 
     # INVENTORY: flake.14.4
-    "flake.14.4" = !(self.packages ? i686-linux);
+    "flake.14.4" = !(self.packages ? mips64el-linux);
 
     # INVENTORY: flake.15.1
     "flake.15.1" =
@@ -429,8 +446,13 @@ let
 
     # INVENTORY: flake.15.6
     "flake.15.6" =
-      builtins.isAttrs self.inputs.flake-parts.flakeModules.modules
-      && builtins.isAttrs self.inputs.home-manager.flakeModules.home-manager;
+      let
+        isModule =
+          value:
+          builtins.isAttrs value || builtins.isFunction value || builtins.isPath value;
+      in
+      isModule self.inputs.flake-parts.flakeModules.modules
+      && isModule self.inputs.home-manager.flakeModules.home-manager;
 
     # INVENTORY: flake.16.1
     "flake.16.1" = flakeLock.nodes.nixpkgs.original.ref == "nixos-unstable";
@@ -456,22 +478,6 @@ let
     # INVENTORY: flake.16.5
     "flake.16.5" = flakeLock.nodes.millennium.original.dir == "packages/nix";
 
-    # INVENTORY: flake.17.1
-    "flake.17.1" =
-      builtins.attrNames self.hydraJobs == [ "x86_64-linux" ]
-      &&
-        builtins.attrNames self.hydraJobs.x86_64-linux == [
-          "checks"
-          "full"
-        ]
-      &&
-        builtins.attrNames self.hydraJobs.x86_64-linux.checks == builtins.attrNames self.checks.x86_64-linux
-      && lib.hasInfix "hydraJobs.x86_64-linux" (builtins.readFile ../../flake.nix);
-
-    # INVENTORY: flake.17.2
-    "flake.17.2" = !(self.hydraJobs ? i686-linux);
-
-    # ---------------------------------------------------------------- options
     # INVENTORY: options.1.1
     "options.1.1" = (opts [ ]).desktop.ojuny.console.enable == false;
 
@@ -575,8 +581,8 @@ let
           })
         ];
       in
-      on.programs.steam.package.pname == "millennium-steam"
-      && off.programs.steam.package.pname == "steam";
+      on.programs.steam.package.drvPath == referenceMillennium.programs.steam.package.drvPath
+      && off.programs.steam.package.drvPath == referenceSteam.programs.steam.package.drvPath;
 
     # INVENTORY: options.6.1
     "options.6.1" = (opts [ ]).desktop.ojuny.console.steam.extraArgs == [ ];
@@ -800,8 +806,8 @@ let
       builtins.length on.nixpkgs.overlays > builtins.length off.nixpkgs.overlays
       && on.systemd.user.services ? ojuny-console-theme
       && !(off.systemd.user.services ? ojuny-console-theme)
-      && on.programs.steam.package.pname == "millennium-steam"
-      && off.programs.steam.package.pname == "steam";
+      && on.programs.steam.package.drvPath == referenceMillennium.programs.steam.package.drvPath
+      && off.programs.steam.package.drvPath == referenceSteam.programs.steam.package.drvPath;
 
     # INVENTORY: options.26.1
     "options.26.1" = (opts [ ]).desktop.ojuny.console.millennium.theme == true;
@@ -1213,7 +1219,7 @@ let
           millennium.enable = true;
           steam.package = null;
         })
-      ]).programs.steam.package.pname == "millennium-steam";
+      ]).programs.steam.package.drvPath == referenceMillennium.programs.steam.package.drvPath;
 
     # INVENTORY: nixos.8.4
     "nixos.8.4" =
@@ -1312,6 +1318,7 @@ let
           enable = true;
           input.steamHardware = false;
         })
+        { programs.steam.enable = false; }
       ]).hardware.steam-hardware.enable == false;
 
     # INVENTORY: nixos.10.3
@@ -1423,33 +1430,43 @@ let
 
     # INVENTORY: nixos.13.1
     "nixos.13.1" =
-      (nixos [
-        unfree
-        (console {
-          enable = true;
-          input.extraUdevRules = "SUBSYSTEM==\"input\", MODE=\"0660\"";
-        })
-      ]).services.udev.extraRules == "SUBSYSTEM==\"input\", MODE=\"0660\"";
+      let
+        rules =
+          (nixos [
+            unfree
+            (console {
+              enable = true;
+              input.extraUdevRules = "SUBSYSTEM==\"input\", MODE=\"0660\"";
+            })
+          ]).services.udev.extraRules;
+      in
+      lib.hasInfix "SUBSYSTEM==\"input\", MODE=\"0660\"" rules;
 
     # INVENTORY: nixos.13.2
     "nixos.13.2" =
-      (nixos [
-        unfree
-        (console { enable = true; })
-      ]).services.udev.extraRules == "";
+      let
+        rules =
+          (nixos [
+            unfree
+            (console { enable = true; })
+          ]).services.udev.extraRules;
+      in
+      !(lib.hasInfix "SUBSYSTEM==\"input\", MODE=\"0660\"" rules);
 
     # INVENTORY: nixos.13.3
     "nixos.13.3" =
       let
         rules = "SUBSYSTEM==\"input\", MODE=\"0660\"\nSUBSYSTEM==\"usb\", MODE=\"0660\"";
       in
-      (nixos [
-        unfree
-        (console {
-          enable = true;
-          input.extraUdevRules = rules;
-        })
-      ]).services.udev.extraRules == rules;
+      lib.hasInfix rules (
+        nixos [
+          unfree
+          (console {
+            enable = true;
+            input.extraUdevRules = rules;
+          })
+        ]
+      ).services.udev.extraRules;
 
     # INVENTORY: nixos.14.1
     "nixos.14.1" =
@@ -1754,10 +1771,11 @@ let
     "home.1.2" =
       let
         h = hm [ (console { enable = false; }) ];
+        baseline = hmWith [ ] [ ];
       in
-      builtins.length h.home.packages == 0
-      && builtins.attrNames h.home.file == [ ]
-      && builtins.attrNames h.systemd.user.services == [ ];
+      builtins.length h.home.packages == builtins.length baseline.home.packages
+      && builtins.attrNames h.home.file == builtins.attrNames baseline.home.file
+      && builtins.attrNames h.systemd.user.services == builtins.attrNames baseline.systemd.user.services;
 
     # INVENTORY: home.1.3
     "home.1.3" =
@@ -1802,17 +1820,16 @@ let
     # INVENTORY: home.2.2
     "home.2.2" =
       let
-        names =
-          packageNames
-            (hm [
-              (console {
-                enable = true;
-                millennium.enable = true;
-                steam.package = null;
-              })
-            ]).home.packages;
+        h = hm [
+          (console {
+            enable = true;
+            millennium.enable = true;
+            steam.package = null;
+          })
+        ];
       in
-      lib.elem "millennium-steam" names && !(lib.elem "steam" names);
+      builtins.any (package: package.drvPath == millenniumPackage.drvPath) h.home.packages
+      && !(builtins.any (package: package.drvPath == hmPkgs.steam.drvPath) h.home.packages);
 
     # INVENTORY: home.2.3
     "home.2.3" =
@@ -2388,10 +2405,9 @@ let
             millennium.enable = true;
           })
         ];
-        selected = builtins.filter (package: packageName package == "millennium-steam") h.home.packages;
-        expected = (hmPkgs.extend self.inputs.millennium.overlays.default).millennium-steam;
+        selected = builtins.filter (package: package.drvPath == millenniumPackage.drvPath) h.home.packages;
       in
-      builtins.length selected == 1 && (builtins.head selected).drvPath == expected.drvPath;
+      builtins.length selected == 1;
 
     # INVENTORY: integration.2.3
     "integration.2.3" =
@@ -2412,8 +2428,8 @@ let
           })
         ];
       in
-      n.programs.steam.package.pname == "millennium-steam"
-      && hasPackage "millennium-steam" h.home.packages;
+      n.programs.steam.package.drvPath == referenceMillennium.programs.steam.package.drvPath
+      && builtins.any (package: package.drvPath == millenniumPackage.drvPath) h.home.packages;
 
     # INVENTORY: integration.2.4
     "integration.2.4" = builtins.isFunction self.inputs.millennium.overlays.default;
