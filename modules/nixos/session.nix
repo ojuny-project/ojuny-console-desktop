@@ -50,6 +50,9 @@
         services.displayManager.sessionPackages = [ session ];
         services.displayManager.defaultSession = lib.mkDefault cfg.session.name;
 
+        environment.systemPackages = [ session ];
+        environment.pathsToLink = [ "/share/wayland-sessions" ];
+
         services.displayManager.autoLogin = lib.mkIf cfg.autoLogin.enable {
           enable = true;
           user = cfg.autoLogin.user;
