@@ -8,7 +8,6 @@ and Home Manager modules. Defaults are listed with the option.
 | Option | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `enable` | bool | `false` | Install the console session layer. |
-| `desktopSession` | string | `"ojuny"` | Session id of the desktop target. This repository never creates it. |
 | `session.name` | string | `"ojuny-console"` | Wayland session id and desktop file name. |
 | `session.steamArgs` | list of string | `[ "-steamos" "-pipewire-dmabuf" "-gamepadui" ]` | Arguments passed to Steam. |
 | `session.extraGamescopeArgs` | list of string | `[ ]` | Extra gamescope arguments. |
@@ -19,6 +18,9 @@ and Home Manager modules. Defaults are listed with the option.
 `desktop.ojuny.console` always uses `ojuny-console.desktop`. It never writes,
 replaces or claims `steam.desktop`. `programs.steam.gamescopeSession` is refused
 by an assertion for the same reason.
+
+The NixOS module enables the dux greeter with sway when the console layer is
+enabled. With auto-login off the greeter lists the console session.
 
 ## Steam
 
@@ -81,17 +83,3 @@ the built-in Tokyo Night palette otherwise.
 These options are NixOS-only and are ignored by the Home Manager module:
 `autoLogin.*`, `power.*`, `steam.extraCompatPackages`, `input.steamHardware` and
 `input.extraUdevRules`.
-
-## Settings
-
-| Option | Type | Default | Meaning |
-| --- | --- | --- | --- |
-| `settings.enable` | bool | `false` | Install the console settings frontend. |
-| `settings.root` | null or string | `null` | Flake or configuration directory the frontend edits. The Steam shortcut requires it. |
-| `settings.applyCommand` | null or string | `null` | Command run after saving. Null leaves the rebuild to the user. |
-| `settings.package` | null or package | `null` | Override the frontend package. |
-| `shortcut.enable` | bool | `true` | Add the frontend as a non-Steam shortcut. |
-| `shortcut.name` | string | `"Ojuny Settings"` | Library name of the shortcut. |
-
-`settings.applyCommand` is not privileged. Use a polkit-backed helper in the
-template if the console account should rebuild without a password.

@@ -11,7 +11,7 @@ modules/
   nixos/        NixOS module pieces
   home-manager/ Home Manager module pieces
 lib/            option definitions, generation helpers, scripts
-packages/       session, theme, shortcut, settings frontend
+packages/       session, theme, shortcut
 docs/
 tests/
 ```
@@ -52,30 +52,9 @@ yet. It enrolls on the next login.
 
 ## Settings boundary
 
-The frontend talks to `nix-settings-backend --stdio`, the JSON-RPC endpoint from
-the `nix-settings-gui` flake. It uses these methods:
-
-- `session.open`
-- `scan`
-- `control.get`
-- `control.set`
-- `edits.preview`
-- `edits.apply`
-
-The backend writes files with the same parse check and formatting as the
-desktop settings window. It does not rebuild. The frontend runs
-`settings.applyCommand` after a confirmation when the option is set.
-
-## Console frontend
-
-The frontend is a GTK4 and libadwaita application. It is not the desktop
-settings window with a different stylesheet.
-
-- Pages come from the template's `@menu` annotations.
-- Normal controls and an Advanced group are rendered separately.
-- The controller is read through libmanette.
-- The window is fullscreen by default and uses TV-scale spacing and type.
-- The footer shows staged change count, Apply, and the apply state.
+This repository has no settings frontend. The console template uses
+`nix-web-gui` as its settings surface. The NixOS module only provides the
+session, the greeter, the Millennium theme and the Steam shortcut writer.
 
 ## Shortcut reconciler
 

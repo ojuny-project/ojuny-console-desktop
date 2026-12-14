@@ -21,15 +21,6 @@ in
   options.desktop.ojuny.console = {
     enable = mkEnableOption "the Ojuny console session layer";
 
-    desktopSession = mkOption {
-      type = types.str;
-      default = "ojuny";
-      description = ''
-        Session id of the desktop target. This repository never creates or
-        edits that session, and never replaces steam.desktop.
-      '';
-    };
-
     autoLogin = {
       enable = mkEnableOption "automatic login for the console account";
 
@@ -200,46 +191,5 @@ in
       };
     };
 
-    settings = {
-      enable = mkEnableOption "the console settings frontend";
-
-      root = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        description = ''
-          Flake or configuration directory the settings frontend edits. The
-          Steam shortcut is only installed when this is set.
-        '';
-      };
-
-      applyCommand = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        description = ''
-          Command the frontend runs after saving. Null leaves the rebuild to
-          the user.
-        '';
-      };
-
-      package = mkOption {
-        type = types.nullOr types.package;
-        default = null;
-        description = "Override the console settings frontend package.";
-      };
-    };
-
-    shortcut = {
-      enable = mkOption {
-        type = types.bool;
-        default = true;
-        description = "Add the settings frontend as a non-Steam shortcut.";
-      };
-
-      name = mkOption {
-        type = types.str;
-        default = "Ojuny Settings";
-        description = "Name shown in the Steam library.";
-      };
-    };
   };
 }

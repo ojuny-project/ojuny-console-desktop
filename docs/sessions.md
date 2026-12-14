@@ -32,17 +32,12 @@ rule. The fix is to disable the option, not to rename the generated file.
 `services.displayManager.defaultSession` is set to `desktop.ojuny.console.session.name`,
 which defaults to `ojuny-console`.
 
-## Desktop target
+## Greeter and auto-login
 
-`desktop.ojuny.console.desktopSession` names the desktop session id. The
-repository does not create it. The console template supplies it, usually from
-`ojuny-desktop`.
-
-## Auto-login
-
-On NixOS, `autoLogin.enable` and `autoLogin.user` set
-`services.displayManager.autoLogin`. When auto-login is disabled, the display
-manager greeter is used.
+The NixOS module enables the dux greeter with sway when the console layer is
+enabled. `autoLogin.enable` and `autoLogin.user` set
+`services.displayManager.autoLogin`. When auto-login is disabled, the greeter
+lists the console session.
 
 A failed console session with auto-login can loop. Set
 `session.recoveryCommand` or disable auto-login before relying on recovery.

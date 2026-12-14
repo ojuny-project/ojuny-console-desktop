@@ -1,13 +1,12 @@
 # ojuny-console-desktop
 
 The session layer for Ojuny Console. It provides a gamescope Steam Big Picture
-session, a Millennium theme for Big Picture, a controller-first settings
-frontend and a non-Steam shortcut that opens it from inside Steam. It exports a
-NixOS module, a Home Manager module and standalone packages.
+session, a dux greeter, a Millennium theme for Big Picture and the Steam
+shortcut writer used by the console template. It exports a NixOS module, a Home
+Manager module and standalone packages.
 
-Status: implemented, not hardware-tested. Flake evaluation and the cheap checks
-pass. The VM test is available as a package and is not part of `nix flake
-check`.
+Status: implemented, not hardware-tested. Flake evaluation passes. The VM test
+is available as a package and is not part of `nix flake check`.
 
 ## What it installs
 
@@ -16,10 +15,12 @@ check`.
 - A gamescope wrapper running
   `steam -steamos -pipewire-dmabuf -gamepadui`.
 - Millennium with a generated Big Picture theme, when enabled.
-- `ojuny-console-settings`, a GTK4 controller-first frontend over
-  `nix-settings-backend`.
-- An idempotent non-Steam shortcut for the frontend in Steam's
-  `shortcuts.vdf`.
+- The dux greeter with sway, when the console layer is enabled.
+- `ojuny-console-shortcut`, the non-Steam shortcut reconciler used by the
+  template for applications and web apps.
+
+The console settings frontend was removed. nix-web-gui is the settings surface
+used by the console template.
 
 ## Requirements
 
@@ -27,8 +28,6 @@ check`.
 - Steam from nixpkgs, with unfree packages allowed.
 - gamescope and a Wayland display manager.
 - A Steam account. The repository does not store one.
-- A configuration directory with `@menu` and `@option` annotations for the
-  settings frontend.
 
 ## Install on NixOS
 
@@ -48,13 +47,6 @@ check`.
             enable = true;
             autoLogin.enable = true;
             autoLogin.user = "player";
-
-            settings = {
-              enable = true;
-              root = "/home/player/repos/nix-flake";
-            };
-
-            millennium.enable = true;
           };
         }
       ];
@@ -75,8 +67,6 @@ assertion.
 
   desktop.ojuny.console = {
     enable = true;
-    settings.enable = true;
-    settings.root = "/home/player/repos/nix-flake";
   };
 }
 ```
@@ -84,23 +74,7 @@ assertion.
 Home Manager installs the session file under
 `~/.local/share/wayland-sessions`. GDM and LightDM do not scan the user profile,
 so link it into `/usr/share/wayland-sessions` or configure the display manager.
-`autoLogin` and `power` are NixOS-only options.
-
-## Configure
-
-The settings frontend reads pages from the template's `@menu` annotations. Save
-writes the files through the backend. If `settings.applyCommand` is set, the
-frontend offers to run it after saving.
-
-Every option and its default is in [docs/options.md](docs/options.md).
-
-## Try the settings frontend
-
-```sh
-nix run github:ojuny-project/ojuny-console-desktop
-```
-
-The runner opens the frontend against the current directory.
+`autoLogin`, `power` and the greeter are NixOS-only options.
 
 ## Tests
 
@@ -109,11 +83,9 @@ nix flake check
 nix build .#test-vm-session
 ```
 
-`nix flake check` covers evaluation, Python syntax, the settings imports, the
-session desktop file, the theme, the theme config merge, the shortcut writer and
-the annotation gate. `test-vm-session` builds a NixOS VM and checks that
-`ojuny-console.desktop` exists and `steam.desktop` does not. It pulls Steam into
-the VM closure.
+`nix flake check` covers evaluation, session desktop file, the theme and the
+shortcut writer. `test-vm-session` builds a NixOS VM and checks that
+`ojuny-console.desktop` exists and `steam.desktop` does not.
 
 ## Limits
 
@@ -122,10 +94,7 @@ the VM closure.
   keep `millennium.enable = false` as a recovery switch.
 - The shortcut reconciler writes Steam userdata and skips the write while Steam
   is running.
-- The frontend's apply command is not privileged. Use a polkit-backed helper in
-  the template for unattended rebuilds.
-- Text fields in the frontend need a keyboard. Use Steam+X for the on-screen
-  keyboard.
+- Text fields need a keyboard. Use Steam+X for the on-screen keyboard.
 - HDR and VRR depend on the GPU, kernel, Mesa and the display.
 - No game compatibility guarantee, no Steam account handling, no hardware
   certification.
@@ -133,9 +102,9 @@ the VM closure.
 ## Documentation
 
 - [docs/options.md](docs/options.md): every option and its default.
-- [docs/sessions.md](docs/sessions.md): session ids, launch path, auto-login.
+- [docs/sessions.md](docs/sessions.md): session id, launch path, greeter and
+  auto-login.
 - [docs/design.md](docs/design.md): repository and runtime design.
-- [docs/controllers.md](docs/controllers.md): frontend key map and input path.
 - [docs/recovery.md](docs/recovery.md): failure modes and recovery.
 - [docs/steam-state.md](docs/steam-state.md): what Nix owns and what Steam owns.
 

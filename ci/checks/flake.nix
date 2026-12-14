@@ -18,10 +18,6 @@
           lib = pkgs.lib;
           checks =
             (target.checks.${system} or { })
-            // import ../../tests/light-nix/checks.nix {
-              self = target;
-              inherit pkgs lib;
-            }
             // {
               # INVENTORY: flake.12.1
               # INVENTORY: flake.12.2
@@ -29,11 +25,6 @@
               theme = import ../../tests/theme.nix { inherit pkgs lib; };
               theme-config = import ../../tests/theme-config.nix { inherit pkgs; };
               steam-shortcut = import ../../tests/steam-shortcut.nix { inherit pkgs; };
-              settings-python = import ../../tests/settings-python.nix { inherit pkgs; };
-              settings-import = import ../../tests/settings-import.nix {
-                inherit pkgs;
-                settings = target.packages.${system}.ojuny-console-settings;
-              };
               annotation-check = import ../../tests/annotation-check.nix {
                 inherit pkgs lib;
                 annotationCheck = target.lib.annotationCheck {
