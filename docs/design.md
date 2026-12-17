@@ -30,10 +30,8 @@ The flake package uses `steam` from `PATH` because Steam is unfree. The module
 passes an absolute package path.
 
 `packages/console-runner` is the default runnable package `ojuny-console`,
-matching the `ojuny-desktop` runner. It uses `millennium-steam`, creates
-temporary `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME` and
-`XDG_DATA_HOME` directories, writes the generated theme into a temporary
-Millennium `quick.css` without touching host Millennium config, adds the Mesa
+matching the `ojuny-desktop` runner. It creates temporary `XDG_CONFIG_HOME`,
+`XDG_STATE_HOME`, `XDG_CACHE_HOME` and `XDG_DATA_HOME` directories, adds the Mesa
 fallback when `/run/opengl-driver` is missing, and executes the session wrapper
 under `dbus-run-session`.
 

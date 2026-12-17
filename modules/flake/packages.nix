@@ -7,20 +7,12 @@
 
       session = (pkgs.callPackage ../../packages/console-session { }) { };
 
-      runnerPkgs = (import inputs.nixpkgs {
+      runnerPkgs = import inputs.nixpkgs {
         inherit system;
         config.allowUnfree = true;
-      }).extend inputs.millennium.overlays.default;
-
-      runnerThemeCss = pkgs.writeText "ojuny-console-runner.css" (
-        colorLib.mkCss colorLib.palette colorLib.palette.base0D
-        + colorLib.mkWebkitCss colorLib.palette colorLib.palette.base0D
-      );
-
-      runner = runnerPkgs.callPackage ../../packages/console-runner {
-        steam = runnerPkgs.millennium-steam;
-        themeCss = runnerThemeCss;
       };
+
+      runner = runnerPkgs.callPackage ../../packages/console-runner { };
     in
     {
       packages = {

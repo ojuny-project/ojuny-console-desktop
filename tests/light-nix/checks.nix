@@ -783,7 +783,7 @@ let
     );
 
     # INVENTORY: options.25.1
-    "options.25.1" = (opts [ ]).desktop.ojuny.console.millennium.enable == true;
+    "options.25.1" = (opts [ ]).desktop.ojuny.console.millennium.enable == false;
 
     # INVENTORY: options.25.2
     "options.25.2" =

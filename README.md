@@ -68,10 +68,8 @@ $ nix run github:ojuny-project/ojuny-console-desktop
 ```
 
 The runner uses temporary `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME`
-and `XDG_DATA_HOME` directories, loads the generated theme through Millennium
-`quick.css` inside that temporary config, and falls back to the bundled Mesa
-drivers when `/run/opengl-driver` is absent. The host Millennium config is not
-modified.
+and `XDG_DATA_HOME` directories, and falls back to the bundled Mesa drivers when
+`/run/opengl-driver` is absent.
 
 ## Install with Home Manager
 

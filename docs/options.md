@@ -72,7 +72,7 @@ Power options are NixOS only. Home Manager ignores them.
 
 | Option | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `millennium.enable` | bool | `true` | Apply the Millennium overlay and use `millennium-steam`. |
+| `millennium.enable` | bool | `false` | Apply the Millennium overlay and use `millennium-steam`. |
 | `millennium.theme` | bool | `true` | Install and enroll the generated Big Picture theme. |
 | `millennium.name` | string | `"ojuny-console"` | Theme directory name and `themes.activeTheme` value. |
 | `millennium.accent` | null or string | `null` | CSS accent. Null uses base0D. |

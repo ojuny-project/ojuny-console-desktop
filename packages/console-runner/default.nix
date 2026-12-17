@@ -2,7 +2,6 @@
   pkgs,
   steam,
   gamescope,
-  themeCss,
 }:
 let
   session = (pkgs.callPackage ../console-session { inherit gamescope; }) {
@@ -22,9 +21,6 @@ pkgs.writeShellApplication {
     export XDG_CACHE_HOME="$root/cache"
     export XDG_DATA_HOME="$root/data"
     mkdir -p "$XDG_CONFIG_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME"
-    export MILLENNIUM__CONFIG_PATH="$XDG_CONFIG_HOME/millennium"
-    mkdir -p "$MILLENNIUM__CONFIG_PATH"
-    cp ${themeCss} "$MILLENNIUM__CONFIG_PATH/quick.css"
 
     if [ ! -e /run/opengl-driver ]; then
       export __EGL_VENDOR_LIBRARY_FILENAMES="${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json''${__EGL_VENDOR_LIBRARY_FILENAMES:+:$__EGL_VENDOR_LIBRARY_FILENAMES}"

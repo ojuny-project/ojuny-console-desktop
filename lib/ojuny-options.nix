@@ -170,11 +170,7 @@ in
     };
 
     millennium = {
-      enable = mkOption {
-        type = types.bool;
-        default = true;
-        description = "Apply the Millennium overlay and use millennium-steam with the generated Big Picture theme.";
-      };
+      enable = mkEnableOption "Millennium and the Ojuny Big Picture theme";
 
       theme = mkOption {
         type = types.bool;
