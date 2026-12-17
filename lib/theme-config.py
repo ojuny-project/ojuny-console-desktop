@@ -20,9 +20,6 @@ def main() -> int:
 
     marker_value = marker.read_text(encoding="utf-8").strip() if marker.exists() else None
 
-    if marker_value == theme_name and path.exists():
-        return 0
-
     data: dict = {}
     if path.exists():
         try:
@@ -42,15 +39,16 @@ def main() -> int:
 
     changed = False
     active = themes.get("activeTheme")
+    active_is_default = active in (None, "", "default")
 
     if marker_value is None:
-        if active in (None, "", "default"):
+        if active_is_default:
             themes["activeTheme"] = theme_name
             changed = True
     elif marker_value != theme_name:
         themes["activeTheme"] = theme_name
         changed = True
-    elif active is None:
+    elif active_is_default:
         themes["activeTheme"] = theme_name
         changed = True
 

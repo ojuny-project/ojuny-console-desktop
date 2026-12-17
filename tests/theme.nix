@@ -23,10 +23,17 @@ pkgs.runCommand "check-ojuny-console-theme"
     # INVENTORY: theme.2.1
     python3 -m json.tool ${themeDir}/skin.json > /dev/null
     # INVENTORY: theme.2.3
-    grep -q '"UseDefaultPatches":true' ${themeDir}/skin.json
+    grep -q '"Patches":\[' ${themeDir}/skin.json
+    ! grep -q '"UseDefaultPatches"' ${themeDir}/skin.json
+    grep -q '"MatchRegexString":"^Steam Big Picture Mode$"' ${themeDir}/skin.json
+    grep -q '"MatchRegexString":"GamepadUIPopupWindowBody"' ${themeDir}/skin.json
+    grep -q '"TargetCss":"bigpicture.custom.css"' ${themeDir}/skin.json
     grep -q '"Steam-WebKit":"webkit.css"' ${themeDir}/skin.json
     # INVENTORY: theme.3.1
     grep -q -- '--SystemAccentColor' ${themeDir}/bigpicture.custom.css
+    grep -q -- '.BasicUI' ${themeDir}/bigpicture.custom.css
+    grep -q -- '.BasicHome' ${themeDir}/bigpicture.custom.css
+    grep -q -- '.gpfocus' ${themeDir}/bigpicture.custom.css
     # INVENTORY: theme.4.1
     grep -q -- 'color-scheme: dark' ${themeDir}/webkit.css
     touch $out

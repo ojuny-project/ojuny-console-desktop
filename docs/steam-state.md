@@ -8,8 +8,8 @@ the account, the library and the userdata directory. The boundary is explicit.
 | Path | Owner | Reconcile policy |
 | --- | --- | --- |
 | `~/.steam/steam/millennium/themes/<name>` | Nix | Symlink, replaced on rebuild |
-| `~/.config/millennium/config.json` | Steam and Nix | `themes.activeTheme` is set only when absent |
-| `~/.local/share/Steam/userdata/<id>/config/shortcuts.vdf` | Steam and Nix | One entry is added or updated while Steam is stopped |
+| `~/.config/millennium/config.json` | Steam and Nix | `themes.activeTheme` is set when absent or `default` |
+| `~/.local/share/Steam/userdata/<id>/config/shortcuts.vdf` | Steam and Nix | Entries are added or updated while Steam is stopped, serialized with a file lock |
 | `~/.local/state` and Steam logs | Steam | Not managed |
 
 ## Non-Steam shortcut
@@ -32,8 +32,8 @@ Removal uses the same matcher and deletes only the entry this repository owns.
 ## Millennium configuration
 
 The theme is active when `themes.activeTheme` equals the theme directory name.
-The enrollment service never overwrites an existing value, so a theme selected
-in Millennium survives a rebuild.
+The enrollment service replaces a missing or `default` value and preserves any
+other theme selected in Millennium across rebuilds.
 
 If Millennium has never run, the service creates a minimal `config.json`. If the
 file is invalid JSON, the service leaves it alone and prints the parse error.

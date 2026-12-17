@@ -14,7 +14,6 @@ let
       author = "Ojuny";
       description = "Console theme for Ojuny, generated from the session palette.";
       version = "1.0.0";
-      UseDefaultPatches = true;
       tags = [
         "Ojuny"
         "Console"
@@ -23,6 +22,28 @@ let
       header_image = "header.svg";
       splash_image = "header.svg";
       "Steam-WebKit" = "webkit.css";
+      Patches = [
+        {
+          MatchRegexString = "^Steam$";
+          TargetCss = "bigpicture.custom.css";
+        }
+        {
+          MatchRegexString = "^Steam Big Picture Mode$";
+          TargetCss = "bigpicture.custom.css";
+        }
+        {
+          MatchRegexString = "GamepadUIPopupWindowBody";
+          TargetCss = "bigpicture.custom.css";
+        }
+        {
+          MatchRegexString = "^QuickAccess_";
+          TargetCss = "bigpicture.custom.css";
+        }
+        {
+          MatchRegexString = "^MainMenu_";
+          TargetCss = "bigpicture.custom.css";
+        }
+      ];
     }
   );
 

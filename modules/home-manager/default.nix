@@ -85,7 +85,7 @@
           fi
 
           mkdir -p "$steam_dir/millennium/themes" "$config_dir" "$state_dir"
-          ln -sfnT "$theme_dir" "$steam_dir/millennium/themes/$theme_name"
+          ln -sfnT "$theme_dir/share/millennium/themes/$theme_name" "$steam_dir/millennium/themes/$theme_name"
           python3 ${../../lib/theme-config.py} "$config_dir/config.json" "$theme_name" "$state_dir/theme-enrolled"
         '';
       };

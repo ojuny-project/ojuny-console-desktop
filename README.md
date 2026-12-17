@@ -59,6 +59,20 @@ Do not enable `programs.steam.gamescopeSession`. It writes `steam.desktop` and
 claims the `steam` session id. The module refuses that configuration with an
 assertion.
 
+## Try it
+
+Run the console session without installing the module:
+
+```console
+$ nix run github:ojuny-project/ojuny-console-desktop
+```
+
+The runner uses temporary `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME`
+and `XDG_DATA_HOME` directories, loads the generated theme through Millennium
+`quick.css` inside that temporary config, and falls back to the bundled Mesa
+drivers when `/run/opengl-driver` is absent. The host Millennium config is not
+modified.
+
 ## Install with Home Manager
 
 ```nix
@@ -71,7 +85,7 @@ assertion.
 }
 ```
 
-Home Manager installs the session file under
+Home Manager copies the session file into
 `~/.local/share/wayland-sessions`. GDM and LightDM do not scan the user profile,
 so link it into `/usr/share/wayland-sessions` or configure the display manager.
 `autoLogin`, `power` and the greeter are NixOS-only options.
@@ -92,8 +106,8 @@ shortcut writer. `test-vm-session` builds a NixOS VM and checks that
 - Big Picture theming depends on Millennium and on Steam's internal class names.
   A Steam update can break the theme or the injector. Pin the flake inputs and
   keep `millennium.enable = false` as a recovery switch.
-- The shortcut reconciler writes Steam userdata and skips the write while Steam
-  is running.
+- The shortcut reconciler writes Steam userdata, serializes writes with a file
+  lock and skips the write while Steam is running.
 - Text fields need a keyboard. Use Steam+X for the on-screen keyboard.
 - HDR and VRR depend on the GPU, kernel, Mesa and the display.
 - No game compatibility guarantee, no Steam account handling, no hardware

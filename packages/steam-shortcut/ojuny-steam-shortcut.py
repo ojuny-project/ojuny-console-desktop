@@ -8,11 +8,13 @@ userdata directory. The file is only written while Steam is stopped.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import glob
 import os
 import struct
 import subprocess
 import sys
+import tempfile
 import zlib
 from collections import OrderedDict
 from dataclasses import dataclass
@@ -221,48 +223,67 @@ def update_file(
     icon: str,
     remove: bool,
 ) -> bool:
-    try:
-        with open(path, "rb") as handle:
-            entries = read_file(handle.read())
-    except FileNotFoundError:
-        entries = OrderedDict()
-    except (VdfError, OSError) as error:
-        print(f"skip {path}: {error}", file=sys.stderr)
-        return False
+    lock_path = os.path.join(os.path.dirname(path), f".{os.path.basename(path)}.lock")
+    with open(lock_path, "a+", encoding="utf-8") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
 
-    unsigned_app_id, signed_app_id = app_id(exe, name)
-    existing = find_entry(entries, name, unsigned_app_id)
-
-    if remove:
-        if existing is None:
+        try:
+            with open(path, "rb") as handle:
+                entries = read_file(handle.read())
+        except FileNotFoundError:
+            entries = OrderedDict()
+        except (VdfError, OSError) as error:
+            print(f"skip {path}: {error}", file=sys.stderr)
             return False
-        del entries[existing]
-    else:
-        fields = shortcut_fields(
-            exe,
-            name,
-            start_dir,
-            icon,
-            signed_app_id,
-            include_last_play_time=existing is None,
-        )
-        if existing is None:
-            entries[next_index(entries)] = (TYPE_OBJECT, fields)
+
+        unsigned_app_id, signed_app_id = app_id(exe, name)
+        existing = find_entry(entries, name, unsigned_app_id)
+
+        if remove:
+            if existing is None:
+                return False
+            del entries[existing]
         else:
-            entry = entries[existing][1]
-            entry.update(fields)
+            fields = shortcut_fields(
+                exe,
+                name,
+                start_dir,
+                icon,
+                signed_app_id,
+                include_last_play_time=existing is None,
+            )
+            if existing is None:
+                entries[next_index(entries)] = (TYPE_OBJECT, fields)
+            else:
+                entry = entries[existing][1]
+                entry.update(fields)
 
-    try:
-        mode = os.stat(path).st_mode & 0o777
-    except FileNotFoundError:
-        mode = 0o644
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except FileNotFoundError:
+            mode = 0o644
 
-    temporary = f"{path}.ojuny-tmp"
-    with open(temporary, "wb") as handle:
-        handle.write(write_file(entries))
-    os.chmod(temporary, mode)
-    os.replace(temporary, path)
-    return True
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="wb",
+                dir=os.path.dirname(path),
+                prefix=f"{os.path.basename(path)}.",
+                suffix=".ojuny-tmp",
+                delete=False,
+            ) as handle:
+                temporary = handle.name
+                handle.write(write_file(entries))
+            os.chmod(temporary, mode)
+            os.replace(temporary, path)
+            temporary = None
+        finally:
+            if temporary is not None:
+                try:
+                    os.unlink(temporary)
+                except FileNotFoundError:
+                    pass
+        return True
 
 
 @dataclass

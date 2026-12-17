@@ -33,6 +33,16 @@ pkgs.runCommand "check-ojuny-console-theme-config"
     assert data["themes"]["activeTheme"] == "custom", data
     EOF
 
+    printf '{"themes": {"activeTheme": "default"}}\n' > "$config"
+    python3 ${../lib/theme-config.py} "$config" ojuny-console "$marker"
+    python3 - "$config" <<'EOF'
+    import json
+    import sys
+
+    data = json.load(open(sys.argv[1]))
+    assert data["themes"]["activeTheme"] == "ojuny-console", data
+    EOF
+
     printf '{"themes": {"activeTheme": "custom"}}\n' > "$config"
     marker="$HOME/state/theme-enrolled-2"
     # INVENTORY: theme.10.4

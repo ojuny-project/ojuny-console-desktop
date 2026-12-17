@@ -29,23 +29,35 @@ Millennium-wrapped Steam when Millennium is enabled.
 The flake package uses `steam` from `PATH` because Steam is unfree. The module
 passes an absolute package path.
 
+`packages/console-runner` is the default runnable package `ojuny-console`,
+matching the `ojuny-desktop` runner. It uses `millennium-steam`, creates
+temporary `XDG_CONFIG_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME` and
+`XDG_DATA_HOME` directories, writes the generated theme into a temporary
+Millennium `quick.css` without touching host Millennium config, adds the Mesa
+fallback when `/run/opengl-driver` is missing, and executes the session wrapper
+under `dbus-run-session`.
+
 ## Millennium theme
 
 `lib/mk-millennium-theme.nix` writes a theme directory with:
 
-- `skin.json`, including `UseDefaultPatches` and `Steam-WebKit`.
-- `bigpicture.custom.css`, generated from base16 colors.
+- `skin.json`, including an explicit `Patches` list for Big Picture and
+  `Steam-WebKit` for store and community pages.
+- `bigpicture.custom.css`, generated from base16 colors and targeting the
+  current Big Picture DOM classes (`BasicUI`, `BasicHome`, panels, dialogs,
+  focus rings and notifications).
 - `webkit.css`, generated from the same palette for store and community pages.
 - `header.svg`, a local placeholder image.
 
-Millennium's default patches target `^Steam Big Picture Mode$`,
-`^QuickAccess_` and `^MainMenu_`, so the theme applies to Big Picture and the
-Quick Access Menu without per-target configuration.
+The explicit patches target `^Steam$`, `^Steam Big Picture Mode$`,
+`GamepadUIPopupWindowBody` (SteamOS and localized Big Picture window),
+`^QuickAccess_` and `^MainMenu_`, so Big Picture targets only existing theme
+files instead of relying on default patches with missing companion files.
 
-A user service links the theme into
+A user service links the theme directory into
 `~/.steam/steam/millennium/themes/<name>` and sets `themes.activeTheme` in
-`~/.config/millennium/config.json` only when the key is absent. A theme chosen
-later in Millennium is preserved.
+`~/.config/millennium/config.json` when the key is absent or still `default`. A
+different theme chosen later in Millennium is preserved.
 
 The service skips the first login when Steam has not created `~/.steam/steam`
 yet. It enrolls on the next login.

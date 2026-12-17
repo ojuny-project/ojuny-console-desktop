@@ -100,5 +100,39 @@ pkgs.runCommand "check-ojuny-console-shortcut"
     assert module.write_file(entries) == open(path, "rb").read()
     EOF
 
+    touch "$TMPDIR/app-one" "$TMPDIR/app-two"
+    python3 ${../packages/steam-shortcut/ojuny-steam-shortcut.py} \
+      --name "Concurrent One" \
+      --exe "$TMPDIR/app-one" \
+      --start-dir "$TMPDIR" &
+    first=$!
+    python3 ${../packages/steam-shortcut/ojuny-steam-shortcut.py} \
+      --name "Concurrent Two" \
+      --exe "$TMPDIR/app-two" \
+      --start-dir "$TMPDIR" &
+    second=$!
+    wait "$first"
+    wait "$second"
+
+    python3 - \
+      "$HOME/.local/share/Steam/userdata/123/config/shortcuts.vdf" \
+      "$TMPDIR/app-one" \
+      "$TMPDIR/app-two" \
+      ${../packages/steam-shortcut/ojuny-steam-shortcut.py} <<'EOF'
+    import importlib.util
+    import sys
+
+    path, first_exe, second_exe, source = sys.argv[1:5]
+    spec = importlib.util.spec_from_file_location("shortcut", source)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["shortcut"] = module
+    spec.loader.exec_module(module)
+
+    entries = module.read_file(open(path, "rb").read())
+    names = {entry[1]["AppName"][1] for entry in entries.values()}
+    assert names == {"Ojuny Settings", "Concurrent One", "Concurrent Two"}, names
+    assert {entry[1]["Exe"][1].strip('"') for entry in entries.values()} >= {first_exe, second_exe}
+    EOF
+
     touch $out
   ''

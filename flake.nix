@@ -48,10 +48,27 @@
 
       systems = nixpkgs.lib.systems.flakeExposed;
 
+      perSystem =
+        { pkgs, ... }:
+        {
+          apps.ci = {
+            type = "app";
+            program = "${
+              pkgs.writeShellApplication {
+                name = "ci";
+                runtimeInputs = [ pkgs.nix ];
+                text = ''
+                  exec nix flake check "$@"
+                '';
+              }
+            }/bin/ci";
+          };
+        };
+
       flake = {
         nixosModules.default = self.modules.nixos.ojuny-console;
         homeManagerModules.default = self.modules.homeManager.ojuny-console;
-        homeModules.default = self.homeManagerModules.default;
+        homeModules.default = self.modules.homeManager.ojuny-console;
         lib.annotationCheck = import ./lib/mk-annotation-check.nix { inherit lib; };
       };
     };
