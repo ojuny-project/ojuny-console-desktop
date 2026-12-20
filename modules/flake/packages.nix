@@ -12,7 +12,9 @@
         config.allowUnfree = true;
       };
 
-      runner = runnerPkgs.callPackage ../../packages/console-runner { };
+      runner = runnerPkgs.callPackage ../../packages/console-runner (
+        pkgs.lib.optionalAttrs (system != "x86_64-linux") { steam = null; }
+      );
     in
     {
       packages = {
