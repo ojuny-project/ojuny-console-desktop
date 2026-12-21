@@ -46,7 +46,13 @@ let
 
   session = builtins.head system.config.services.displayManager.sessionPackages;
   desktopFile = "${session}/share/wayland-sessions/ojuny-console.desktop";
+  gamescope = system.pkgs.gamescope;
+  gamescopePatchApplied = lib.any (
+    patch: lib.hasInfix "GAMESCOPE_NVIDIA_COMPOSITE_ALPHA" (builtins.readFile patch)
+  ) (gamescope.patches or [ ]);
 in
+assert lib.assertMsg gamescopePatchApplied
+  "console gamescope must include the NVIDIA alpha composition patch";
 pkgs.runCommand "check-ojuny-console-nixos-session" { } ''
   # INVENTORY: nixos.2.5
   grep -F 'Comment=Ojuny Console (Steam Big Picture)' ${desktopFile}
