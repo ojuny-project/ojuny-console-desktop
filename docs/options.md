@@ -47,6 +47,7 @@ enabled. With auto-login off the greeter lists the console session.
 | `display.refresh` | int | `0` | Add `-r` when greater than zero. Zero uses the display mode. |
 | `display.scaler` | enum | `"auto"` | Add `-S` when not `auto`. |
 | `display.filter` | enum | `"linear"` | Add `-F` when not `linear`. |
+| `display.sharpness` | int | `2` | Add `--sharpness` when not `2`. |
 | `display.framerateLimit` | int | `0` | Add `--framerate-limit` when greater than zero. |
 | `display.forceWindowsFullscreen` | bool | `true` | Add `--force-windows-fullscreen`. |
 | `display.immediateFlips` | bool | `false` | Add `--immediate-flips`. |

@@ -175,6 +175,12 @@ in
         description = "Gamescope upscaler filter.";
       };
 
+      sharpness = mkOption {
+        type = types.ints.between 0 20;
+        default = 2;
+        description = "Gamescope upscaler sharpness from 0 (maximum) to 20 (minimum).";
+      };
+
       framerateLimit = mkOption {
         type = types.ints.between 0 1000;
         default = 0;

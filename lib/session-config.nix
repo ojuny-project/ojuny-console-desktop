@@ -63,6 +63,10 @@ in
       "-F"
       display.filter
     ]
+    ++ lib.optionals (display.sharpness != 2) [
+      "--sharpness"
+      (toString display.sharpness)
+    ]
     ++ lib.optionals (display.framerateLimit > 0) [
       "--framerate-limit"
       (toString display.framerateLimit)
