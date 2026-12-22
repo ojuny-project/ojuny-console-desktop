@@ -45,6 +45,7 @@
               option-annotation-placement = import ../../tests/annotation-placement.nix {
                 inherit pkgs lib;
               };
+              steam-nvtfp = pkgs.callPackage ../../packages/steam-nvtfp { };
             };
         in
         pkgs.linkFarm "ojuny-console-desktop-checks-full-${system}" (

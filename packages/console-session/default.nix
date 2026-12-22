@@ -1,6 +1,7 @@
 {
   lib,
   writeShellApplication,
+  coreutils,
   gamescope,
 }:
 {
@@ -15,11 +16,27 @@
     "--steam"
     "-f"
   ],
+  steamWebhelperShim ? null,
   recoveryCommand ? "",
 }:
 let
   steamBin = if steam == null then "steam" else "${steam}/bin/steam";
   gamescopeBin = if gamescope == null then "gamescope" else "${gamescope}/bin/gamescope";
+
+  effectiveSteamArgs =
+    steamArgs
+    ++ lib.optionals (steamWebhelperShim != null) [
+      "-cef-force-gpu"
+      "-cef-disable-xcomposite-workaround"
+    ];
+
+  steamCommand =
+    if steamWebhelperShim == null then
+      "${steamBin} ${lib.escapeShellArgs effectiveSteamArgs}"
+    else
+      "${coreutils}/bin/env LD_PRELOAD=${
+        lib.escapeShellArg "${steamWebhelperShim}/lib/steam-nvtfp/steamwebhelper-nv-tfp-vk.so"
+      } ${steamBin} ${lib.escapeShellArgs effectiveSteamArgs}";
 
   recovery = lib.optionalString (recoveryCommand != "") ''
     if [ "$status" -ne 0 ]; then
@@ -34,7 +51,7 @@ writeShellApplication {
 
   text = ''
     set +e
-    ${gamescopeBin} ${lib.escapeShellArgs gamescopeArgs} -- ${steamBin} ${lib.escapeShellArgs steamArgs}
+    ${gamescopeBin} ${lib.escapeShellArgs gamescopeArgs} -- ${steamCommand}
     status=$?
     set -e
 

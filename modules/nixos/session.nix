@@ -31,11 +31,17 @@
       ]
       ++ cfg.session.extraGamescopeArgs;
 
+      steamWebhelperShim =
+        if pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isx86_64 then
+          pkgs.callPackage ../../packages/steam-nvtfp { }
+        else
+          null;
+
       sessionWrapper = (pkgs.callPackage ../../packages/console-session { gamescope = null; }) {
         name = "ojuny-console-session";
         steam = config.programs.steam.package;
         steamArgs = cfg.session.steamArgs ++ cfg.steam.extraArgs;
-        inherit gamescopeArgs;
+        inherit gamescopeArgs steamWebhelperShim;
         recoveryCommand = cfg.session.recoveryCommand;
       };
 

@@ -4,8 +4,14 @@
   gamescope,
 }:
 let
+  steamWebhelperShim =
+    if pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isx86_64 then
+      pkgs.callPackage ../steam-nvtfp { }
+    else
+      null;
+
   session = (pkgs.callPackage ../console-session { inherit gamescope; }) {
-    inherit steam;
+    inherit steam steamWebhelperShim;
   };
 in
 pkgs.writeShellApplication {
