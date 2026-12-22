@@ -102,22 +102,112 @@ in
         description = "Enable gamescope adaptive sync.";
       };
 
+      hdrItmEnabled = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Enable gamescope SDR to HDR inverse tone mapping.";
+      };
+
+      sdrGamutWideness = mkOption {
+        type = types.float;
+        default = 1.0;
+        description = "Gamescope SDR gamut wideness between 0 and 1.";
+      };
+
+      hdrSdrContentNits = mkOption {
+        type = types.ints.between 0 10000;
+        default = 400;
+        description = "Luminance of SDR content in nits for gamescope HDR output.";
+      };
+
+      hdrItmSdrNits = mkOption {
+        type = types.ints.between 0 1000;
+        default = 100;
+        description = "SDR input luminance in nits for gamescope inverse tone mapping.";
+      };
+
+      hdrItmTargetNits = mkOption {
+        type = types.ints.between 0 10000;
+        default = 1000;
+        description = "Target HDR luminance in nits for gamescope inverse tone mapping.";
+      };
+
       width = mkOption {
-        type = types.nullOr types.int;
-        default = null;
-        description = "Gamescope output width. Null uses the display mode.";
+        type = types.ints.between 0 16384;
+        default = 0;
+        description = "Gamescope output width. Zero uses the display mode.";
       };
 
       height = mkOption {
-        type = types.nullOr types.int;
-        default = null;
-        description = "Gamescope output height. Null uses the display mode.";
+        type = types.ints.between 0 16384;
+        default = 0;
+        description = "Gamescope output height. Zero uses the display mode.";
       };
 
       refresh = mkOption {
-        type = types.nullOr types.int;
-        default = null;
-        description = "Gamescope refresh rate. Null uses the display mode.";
+        type = types.ints.between 0 1000;
+        default = 0;
+        description = "Gamescope refresh rate. Zero uses the display mode.";
+      };
+
+      scaler = mkOption {
+        type = types.enum [
+          "auto"
+          "integer"
+          "fit"
+          "fill"
+          "stretch"
+        ];
+        default = "auto";
+        description = "Gamescope upscaler type.";
+      };
+
+      filter = mkOption {
+        type = types.enum [
+          "linear"
+          "nearest"
+          "fsr"
+          "nis"
+          "pixel"
+          "sgsr"
+        ];
+        default = "linear";
+        description = "Gamescope upscaler filter.";
+      };
+
+      framerateLimit = mkOption {
+        type = types.ints.between 0 1000;
+        default = 0;
+        description = "Gamescope framerate limit. Zero disables the limit.";
+      };
+
+      forceWindowsFullscreen = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Force windows inside gamescope to the full output size.";
+      };
+
+      immediateFlips = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Enable gamescope immediate flips.";
+      };
+
+      forceComposition = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Disable gamescope direct scan-out and always compose.";
+      };
+
+      forceOrientation = mkOption {
+        type = types.enum [
+          "normal"
+          "left"
+          "right"
+          "upsidedown"
+        ];
+        default = "normal";
+        description = "Gamescope output orientation.";
       };
     };
 
@@ -146,6 +236,68 @@ in
         type = types.lines;
         default = "";
         description = "Additional udev rules for controllers and remotes.";
+      };
+
+      touchMode = mkOption {
+        type = types.enum [
+          "hover"
+          "left"
+          "right"
+          "middle"
+          "passthrough"
+        ];
+        default = "left";
+        description = "Gamescope default touch mode.";
+      };
+
+      xkb = {
+        layout = mkOption {
+          type = types.str;
+          default = "us";
+          description = "XKB layout exported as XKB_DEFAULT_LAYOUT.";
+        };
+
+        variant = mkOption {
+          type = types.str;
+          default = "";
+          description = "XKB variant exported as XKB_DEFAULT_VARIANT.";
+        };
+
+        model = mkOption {
+          type = types.str;
+          default = "";
+          description = "XKB model exported as XKB_DEFAULT_MODEL.";
+        };
+
+        options = mkOption {
+          type = types.str;
+          default = "";
+          description = "XKB options exported as XKB_DEFAULT_OPTIONS.";
+        };
+
+        rules = mkOption {
+          type = types.str;
+          default = "";
+          description = "XKB rules exported as XKB_DEFAULT_RULES.";
+        };
+      };
+
+      mouseSensitivity = mkOption {
+        type = types.float;
+        default = 1.0;
+        description = "Gamescope mouse sensitivity multiplier.";
+      };
+
+      forceGrabCursor = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Always use relative mouse mode in gamescope.";
+      };
+
+      extest = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Enable the extest library for Steam Input on Wayland.";
       };
     };
 

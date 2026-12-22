@@ -22,6 +22,11 @@ is available as a package and is not part of `nix flake check`.
 The console settings frontend was removed. nix-web-gui is the settings surface
 used by the console template.
 
+The session exposes typed gamescope display, rendering and input options under
+`desktop.ojuny.console.display.*` and `desktop.ojuny.console.input.*`, including
+HDR, VRR, resolution, refresh rate, touch mode, XKB layout and controller
+compatibility. `session.extraGamescopeArgs` remains the raw fallback.
+
 ## Requirements
 
 - NixOS or Home Manager with flakes enabled.

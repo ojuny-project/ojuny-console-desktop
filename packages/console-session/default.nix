@@ -16,12 +16,21 @@
     "--steam"
     "-f"
   ],
+  sessionEnv ? { },
   steamWebhelperShim ? null,
   recoveryCommand ? "",
 }:
 let
   steamBin = if steam == null then "steam" else "${steam}/bin/steam";
   gamescopeBin = if gamescope == null then "gamescope" else "${gamescope}/bin/gamescope";
+
+  environmentExports = lib.optionalString (sessionEnv != { }) (
+    lib.concatStringsSep "\n" (
+      lib.mapAttrsToList (
+        name: value: "export ${name}=${lib.escapeShellArg (toString value)}"
+      ) sessionEnv
+    )
+  );
 
   effectiveSteamArgs =
     steamArgs
@@ -51,6 +60,7 @@ writeShellApplication {
 
   text = ''
     set +e
+    ${environmentExports}
     ${gamescopeBin} ${lib.escapeShellArgs gamescopeArgs} -- ${steamCommand}
     status=$?
     set -e

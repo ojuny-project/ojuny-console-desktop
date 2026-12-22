@@ -22,6 +22,18 @@ and axis events.
 Inside a Steam Big Picture session, Steam Input usually grabs the physical
 controller and exposes a virtual controller. Manette sees the virtual device.
 
+## Normal applications
+
+Steam Input stores controller layouts under the Steam userdata directory. The
+shortcut writer sets `AllowDesktopConfig` and `AllowOverlay`, so a desktop
+controller layout reaches non-Steam applications and web apps launched from Big
+Picture.
+
+Non-Steam application and Chromium webapp wrappers unset `WAYLAND_DISPLAY` and
+run under XWayland inside gamescope. `desktop.ojuny.console.input.extest` enables
+`programs.steam.extest` on x86_64 when Steam Input does not reach a normal
+application on Wayland.
+
 ## Text fields
 
 Text, path and multiline rows need a keyboard. Steam's on-screen keyboard is

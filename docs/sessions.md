@@ -16,7 +16,10 @@ runs `ojuny-console-session`, which starts:
 gamescope --steam -f <display flags> -- steam -steamos -pipewire-dmabuf -gamepadui
 ```
 
-The display flags come from `desktop.ojuny.console.display.*`.
+The display flags come from `desktop.ojuny.console.display.*` and the input flags
+from `desktop.ojuny.console.input.*`. `display.forceWindowsFullscreen` defaults
+to true, so webapps and external applications fill the output without needing
+their own fullscreen switch.
 
 ## steam.desktop is untouched
 

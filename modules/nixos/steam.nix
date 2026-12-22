@@ -33,6 +33,7 @@
         };
 
         hardware.steam-hardware.enable = lib.mkDefault cfg.input.steamHardware;
+        programs.steam.extest.enable = cfg.input.extest && pkgs.stdenv.hostPlatform.isx86_64;
         environment.sessionVariables.NIXOS_OZONE_WL = lib.mkDefault "1";
       };
     };

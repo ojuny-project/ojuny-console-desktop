@@ -37,12 +37,25 @@ enabled. With auto-login off the greeter lists the console session.
 | --- | --- | --- | --- |
 | `display.hdr` | bool | `false` | Add `--hdr-enabled` to gamescope. |
 | `display.vrr` | bool | `false` | Add `--adaptive-sync` to gamescope. |
-| `display.width` | null or int | `null` | Add `-W`. Null uses the display mode. |
-| `display.height` | null or int | `null` | Add `-H`. |
-| `display.refresh` | null or int | `null` | Add `-r`. |
+| `display.hdrItmEnabled` | bool | `false` | Add `--hdr-itm-enabled`. |
+| `display.sdrGamutWideness` | float | `1.0` | Add `--sdr-gamut-wideness` when not `1.0`. |
+| `display.hdrSdrContentNits` | int | `400` | Add `--hdr-sdr-content-nits` when not `400`. |
+| `display.hdrItmSdrNits` | int | `100` | Add `--hdr-itm-sdr-nits` when not `100`. |
+| `display.hdrItmTargetNits` | int | `1000` | Add `--hdr-itm-target-nits` when not `1000`. |
+| `display.width` | int | `0` | Add `-W` when greater than zero. Zero uses the display mode. |
+| `display.height` | int | `0` | Add `-H` when greater than zero. Zero uses the display mode. |
+| `display.refresh` | int | `0` | Add `-r` when greater than zero. Zero uses the display mode. |
+| `display.scaler` | enum | `"auto"` | Add `-S` when not `auto`. |
+| `display.filter` | enum | `"linear"` | Add `-F` when not `linear`. |
+| `display.framerateLimit` | int | `0` | Add `--framerate-limit` when greater than zero. |
+| `display.forceWindowsFullscreen` | bool | `true` | Add `--force-windows-fullscreen`. |
+| `display.immediateFlips` | bool | `false` | Add `--immediate-flips`. |
+| `display.forceComposition` | bool | `false` | Add `--force-composition`. |
+| `display.forceOrientation` | enum | `"normal"` | Add `--force-orientation` when not `normal`. |
 
-HDR and VRR depend on the GPU, kernel, Mesa and the display. The options only
-pass the gamescope flags.
+HDR, VRR, tone mapping and gamut depend on the GPU, kernel, Mesa and the
+display. The options only pass the gamescope flags. `session.extraGamescopeArgs`
+remains the raw fallback for flags without a typed option.
 
 ## Audio
 
@@ -57,6 +70,15 @@ pass the gamescope flags.
 | --- | --- | --- | --- |
 | `input.steamHardware` | bool | `true` | Enable `hardware.steam-hardware`. |
 | `input.extraUdevRules` | lines | `""` | Additional udev rules. |
+| `input.touchMode` | enum | `"left"` | Add `--default-touch-mode`. |
+| `input.xkb.layout` | string | `"us"` | Export `XKB_DEFAULT_LAYOUT`. |
+| `input.xkb.variant` | string | `""` | Export `XKB_DEFAULT_VARIANT` when non-empty. |
+| `input.xkb.model` | string | `""` | Export `XKB_DEFAULT_MODEL` when non-empty. |
+| `input.xkb.options` | string | `""` | Export `XKB_DEFAULT_OPTIONS` when non-empty. |
+| `input.xkb.rules` | string | `""` | Export `XKB_DEFAULT_RULES` when non-empty. |
+| `input.mouseSensitivity` | float | `1.0` | Add `-s` when not `1.0`. |
+| `input.forceGrabCursor` | bool | `false` | Add `--force-grab-cursor`. |
+| `input.extest` | bool | `false` | Enable `programs.steam.extest` on x86_64. NixOS only. |
 
 ## Power
 
@@ -81,5 +103,5 @@ The theme is generated from the Stylix palette when Stylix is imported, and from
 the built-in Tokyo Night palette otherwise.
 
 These options are NixOS-only and are ignored by the Home Manager module:
-`autoLogin.*`, `power.*`, `steam.extraCompatPackages`, `input.steamHardware` and
-`input.extraUdevRules`.
+`autoLogin.*`, `power.*`, `steam.extraCompatPackages`, `input.steamHardware`,
+`input.extraUdevRules` and `input.extest`.

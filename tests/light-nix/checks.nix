@@ -669,21 +669,21 @@ let
     "options.14.1" = (opts [ ]).desktop.ojuny.console.display.vrr == false;
 
     # INVENTORY: options.15.1
-    "options.15.1" = (opts [ ]).desktop.ojuny.console.display.width == null;
+    "options.15.1" = (opts [ ]).desktop.ojuny.console.display.width == 0;
 
     # INVENTORY: options.15.2
     "options.15.2" =
       (opts [ (console { display.width = 1920; }) ]).desktop.ojuny.console.display.width == 1920;
 
     # INVENTORY: options.16.1
-    "options.16.1" = (opts [ ]).desktop.ojuny.console.display.height == null;
+    "options.16.1" = (opts [ ]).desktop.ojuny.console.display.height == 0;
 
     # INVENTORY: options.16.2
     "options.16.2" =
       (opts [ (console { display.height = 1080; }) ]).desktop.ojuny.console.display.height == 1080;
 
     # INVENTORY: options.17.1
-    "options.17.1" = (opts [ ]).desktop.ojuny.console.display.refresh == null;
+    "options.17.1" = (opts [ ]).desktop.ojuny.console.display.refresh == 0;
 
     # INVENTORY: options.17.2
     "options.17.2" =

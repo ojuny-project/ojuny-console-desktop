@@ -84,6 +84,8 @@ pkgs.runCommand "check-ojuny-console-shortcut"
     entry = next(iter(entries.values()))[1]
     assert entry["AppName"][1] == "Ojuny Settings"
     assert entry["Exe"][1].strip('"') == exe
+    assert entry["AllowDesktopConfig"][1] == 1
+    assert entry["AllowOverlay"][1] == 1
     # INVENTORY: shortcut.7.5
     assert entry["LastPlayTime"][1] == 1234
 

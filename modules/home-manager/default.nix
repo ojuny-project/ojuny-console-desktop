@@ -22,25 +22,7 @@
         else
           pkgs.steam;
 
-      gamescopeArgs = [
-        "--steam"
-        "-f"
-      ]
-      ++ lib.optional cfg.display.hdr "--hdr-enabled"
-      ++ lib.optional cfg.display.vrr "--adaptive-sync"
-      ++ lib.optionals (cfg.display.width != null) [
-        "-W"
-        (toString cfg.display.width)
-      ]
-      ++ lib.optionals (cfg.display.height != null) [
-        "-H"
-        (toString cfg.display.height)
-      ]
-      ++ lib.optionals (cfg.display.refresh != null) [
-        "-r"
-        (toString cfg.display.refresh)
-      ]
-      ++ cfg.session.extraGamescopeArgs;
+      sessionConfig = import ../../lib/session-config.nix { inherit lib cfg; };
 
       steamWebhelperShim =
         if pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isx86_64 then
@@ -52,7 +34,9 @@
         name = "ojuny-console-session";
         steam = steamPackage;
         steamArgs = cfg.session.steamArgs ++ cfg.steam.extraArgs;
-        inherit gamescopeArgs steamWebhelperShim;
+        gamescopeArgs = sessionConfig.gamescopeArgs;
+        sessionEnv = sessionConfig.environment;
+        inherit steamWebhelperShim;
         recoveryCommand = cfg.session.recoveryCommand;
       };
 
