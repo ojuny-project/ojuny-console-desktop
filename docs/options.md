@@ -71,7 +71,7 @@ remains the raw fallback for flags without a typed option.
 | --- | --- | --- | --- |
 | `input.steamHardware` | bool | `true` | Enable `hardware.steam-hardware`. |
 | `input.extraUdevRules` | lines | `""` | Additional udev rules. |
-| `input.touchMode` | enum | `"left"` | Add `--default-touch-mode`. |
+| `input.touchMode` | enum | `"passthrough"` | Add `--default-touch-mode`. |
 | `input.xkb.layout` | string | `"us"` | Export `XKB_DEFAULT_LAYOUT`. |
 | `input.xkb.variant` | string | `""` | Export `XKB_DEFAULT_VARIANT` when non-empty. |
 | `input.xkb.model` | string | `""` | Export `XKB_DEFAULT_MODEL` when non-empty. |

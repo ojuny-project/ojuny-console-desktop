@@ -252,7 +252,7 @@ in
           "middle"
           "passthrough"
         ];
-        default = "left";
+        default = "passthrough";
         description = "Gamescope default touch mode.";
       };
 
