@@ -50,9 +50,14 @@ let
   gamescopePatchApplied = lib.any (
     patch: lib.hasInfix "GAMESCOPE_NVIDIA_COMPOSITE_ALPHA" (builtins.readFile patch)
   ) (gamescope.patches or [ ]);
+  gamescopeCursorPatchApplied = lib.any (
+    patch: lib.hasInfix "XQueryPointer" (builtins.readFile patch)
+  ) (gamescope.patches or [ ]);
 in
 assert lib.assertMsg gamescopePatchApplied
   "console gamescope must include the NVIDIA alpha composition patch";
+assert lib.assertMsg gamescopeCursorPatchApplied
+  "console gamescope must include the XTest cursor sprite patch";
 pkgs.runCommand "check-ojuny-console-nixos-session" { } ''
   # INVENTORY: nixos.2.5
   grep -F 'Comment=Ojuny Console (Steam Big Picture)' ${desktopFile}
