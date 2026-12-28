@@ -36,8 +36,7 @@ in
         type = types.nullOr types.package;
         default = null;
         description = ''
-          Steam package. Null selects millennium-steam when Millennium is
-          enabled, otherwise pkgs.steam.
+          Steam package. Null uses pkgs.steam.
         '';
       };
 
@@ -324,28 +323,6 @@ in
         type = types.enum powerActions;
         default = "ignore";
         description = "Logind action for the lid switch.";
-      };
-    };
-
-    millennium = {
-      enable = mkEnableOption "Millennium and the Ojuny Big Picture theme";
-
-      theme = mkOption {
-        type = types.bool;
-        default = true;
-        description = "Install and enroll the generated Big Picture theme.";
-      };
-
-      name = mkOption {
-        type = types.str;
-        default = "ojuny-console";
-        description = "Theme directory name and active theme key.";
-      };
-
-      accent = mkOption {
-        type = types.nullOr types.str;
-        default = null;
-        description = "CSS color for the focus accent. Null uses base0D.";
       };
     };
 

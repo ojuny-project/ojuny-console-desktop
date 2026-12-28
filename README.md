@@ -1,9 +1,9 @@
 # ojuny-console-desktop
 
 The session layer for Ojuny Console. It provides a gamescope Steam Big Picture
-session, a dux greeter, a Millennium theme for Big Picture and the Steam
-shortcut writer used by the console template. It exports a NixOS module, a Home
-Manager module and standalone packages.
+session, a dux greeter and the Steam shortcut writer used by the console
+template. It exports a NixOS module, a Home Manager module and standalone
+packages.
 
 Status: implemented, not hardware-tested. Flake evaluation passes. The VM test
 is available as a package and is not part of `nix flake check`.
@@ -14,7 +14,6 @@ is available as a package and is not part of `nix flake check`.
   `steam.desktop` is never written, replaced or claimed.
 - A gamescope wrapper running
   `steam -steamos -pipewire-dmabuf -gamepadui`.
-- Millennium with a generated Big Picture theme, when enabled.
 - The dux greeter with sway, when the console layer is enabled.
 - `ojuny-console-shortcut`, the non-Steam shortcut reconciler used by the
   template for applications and web apps.
@@ -100,15 +99,12 @@ nix flake check
 nix build .#test-vm-session
 ```
 
-`nix flake check` covers evaluation, session desktop file, the theme and the
-shortcut writer. `test-vm-session` builds a NixOS VM and checks that
+`nix flake check` covers evaluation, the session desktop file and the shortcut
+writer. `test-vm-session` builds a NixOS VM and checks that
 `ojuny-console.desktop` exists and `steam.desktop` does not.
 
 ## Limits
 
-- Big Picture theming depends on Millennium and on Steam's internal class names.
-  A Steam update can break the theme or the injector. Pin the flake inputs and
-  keep `millennium.enable = false` as a recovery switch.
 - The shortcut reconciler writes Steam userdata, serializes writes with a file
   lock and skips the write while Steam is running.
 - Text fields need a keyboard. Use Steam+X for the on-screen keyboard.

@@ -6,7 +6,6 @@
 let
   system = "x86_64-linux";
   nixosLib = self.inputs.nixpkgs.lib;
-  colorLib = import ../../lib/theme-colors.nix { inherit lib; };
   defaults = import ../../lib/defaults.nix;
   flakeLock = builtins.fromJSON (builtins.readFile ../../flake.lock);
 
@@ -33,29 +32,6 @@ let
       ++ extra;
     };
   nixos = extra: (nixosSystem extra).config;
-
-  referenceSteam = nixos [
-    unfree
-    ({ pkgs, ... }: {
-      desktop.ojuny.console = {
-        enable = true;
-        millennium.enable = false;
-        steam.package = pkgs.steam;
-      };
-    })
-  ];
-  referenceMillennium = nixos [
-    unfree
-    ({ pkgs, ... }: {
-      desktop.ojuny.console = {
-        enable = true;
-        millennium.enable = false;
-        steam.package = pkgs.millennium-steam;
-      };
-      nixpkgs.overlays = [ self.inputs.millennium.overlays.default ];
-    })
-  ];
-  millenniumPackage = (hmPkgs.extend self.inputs.millennium.overlays.default).millennium-steam;
 
   hmPkgs = import self.inputs.nixpkgs {
     inherit system;
@@ -135,7 +111,6 @@ let
   sessionPkg = self.packages.${system}.ojuny-console-session;
   settingsPkg = self.packages.${system}.ojuny-console-settings;
   shortcutPkg = self.packages.${system}.ojuny-console-shortcut;
-  themePkg = self.packages.${system}.ojuny-console-theme;
 
   isNixModule = file: file.hasExt "nix" && file.name != "flake.nix" && !(lib.hasPrefix "_" file.name);
   importTree = path: lib.fileset.toList (lib.fileset.fileFilter isNixModule path);
@@ -153,13 +128,6 @@ let
     "kexec"
   ];
 
-  expectedTheme = (
-    (pkgs.callPackage ../../packages/millennium-theme { }) {
-      name = "ojuny-console";
-      colors = colorLib.palette;
-      accent = null;
-    }
-  );
   expectedSettings = pkgs.callPackage ../../packages/console-settings {
     nix-settings-gui = self.inputs.nix-settings-gui.packages.${system}.nix-settings-gui;
   };
@@ -204,7 +172,6 @@ let
           ../../modules/nixos/audio.nix
           ../../modules/nixos/input.nix
           ../../modules/nixos/power.nix
-          ../../modules/nixos/millennium.nix
           ../../modules/nixos/settings.nix
         ];
       in
@@ -220,8 +187,7 @@ let
       let
         h = hm [ ];
       in
-      h.desktop.ojuny.console.session.name == "ojuny-console"
-      && h.desktop.ojuny.console.millennium.theme == true;
+      h.desktop.ojuny.console.session.name == "ojuny-console";
 
     # INVENTORY: flake.2.3
     "flake.2.3" =
@@ -391,7 +357,6 @@ let
       lib.all (name: lib.elem name names) [
         "ojuny-console-session"
         "ojuny-console-settings"
-        "ojuny-console-theme"
         "ojuny-console-shortcut"
         "test-vm-session"
       ];
@@ -460,8 +425,7 @@ let
     # INVENTORY: flake.16.2
     "flake.16.2" =
       flakeLock.nodes.home-manager.inputs.nixpkgs == [ "nixpkgs" ]
-      && flakeLock.nodes.nix-settings-gui.inputs.nixpkgs == [ "nixpkgs" ]
-      && flakeLock.nodes.millennium.inputs.nixpkgs == [ "nixpkgs" ];
+      && flakeLock.nodes.nix-settings-gui.inputs.nixpkgs == [ "nixpkgs" ];
 
     # INVENTORY: flake.16.3
     "flake.16.3" = flakeLock.nodes.flake-parts.inputs.nixpkgs-lib == [ "nixpkgs" ];
@@ -474,9 +438,6 @@ let
       in
       locked == null || ((locked.rev or "") != "" && (locked.type or "") != "path")
     ) (lib.attrValues flakeLock.nodes);
-
-    # INVENTORY: flake.16.5
-    "flake.16.5" = flakeLock.nodes.millennium.original.dir == "packages/nix";
 
     # INVENTORY: options.1.1
     "options.1.1" = (opts [ ]).desktop.ojuny.console.enable == false;
@@ -560,29 +521,6 @@ let
     "options.5.2" = lib.hasPrefix "/nix/store/" (
       (opts [ (console { steam.package = pkgs.hello; }) ]).desktop.ojuny.console.steam.package.outPath
     );
-
-    # INVENTORY: options.5.3
-    "options.5.3" =
-      let
-        on = nixos [
-          unfree
-          (console {
-            enable = true;
-            millennium.enable = true;
-            steam.package = null;
-          })
-        ];
-        off = nixos [
-          unfree
-          (console {
-            enable = true;
-            millennium.enable = false;
-            steam.package = null;
-          })
-        ];
-      in
-      on.programs.steam.package.drvPath == referenceMillennium.programs.steam.package.drvPath
-      && off.programs.steam.package.drvPath == referenceSteam.programs.steam.package.drvPath;
 
     # INVENTORY: options.6.1
     "options.6.1" = (opts [ ]).desktop.ojuny.console.steam.extraArgs == [ ];
@@ -781,56 +719,6 @@ let
     "options.24.3" = rejects (
       (opts [ (console { power.lidSwitch = null; }) ]).desktop.ojuny.console.power.lidSwitch
     );
-
-    # INVENTORY: options.25.1
-    "options.25.1" = (opts [ ]).desktop.ojuny.console.millennium.enable == false;
-
-    # INVENTORY: options.25.2
-    "options.25.2" =
-      let
-        on = nixos [
-          unfree
-          (console {
-            enable = true;
-            millennium.enable = true;
-          })
-        ];
-        off = nixos [
-          unfree
-          (console {
-            enable = true;
-            millennium.enable = false;
-          })
-        ];
-      in
-      builtins.length on.nixpkgs.overlays > builtins.length off.nixpkgs.overlays
-      && on.systemd.user.services ? ojuny-console-theme
-      && !(off.systemd.user.services ? ojuny-console-theme)
-      && on.programs.steam.package.drvPath == referenceMillennium.programs.steam.package.drvPath
-      && off.programs.steam.package.drvPath == referenceSteam.programs.steam.package.drvPath;
-
-    # INVENTORY: options.26.1
-    "options.26.1" = (opts [ ]).desktop.ojuny.console.millennium.theme == true;
-
-    # INVENTORY: options.26.2
-    "options.26.2" =
-      let
-        cfg = nixos [
-          unfree
-          (console {
-            enable = true;
-            millennium.enable = true;
-            millennium.theme = false;
-          })
-        ];
-      in
-      !(cfg.systemd.user.services ? ojuny-console-theme);
-
-    # INVENTORY: options.27.1
-    "options.27.1" = (opts [ ]).desktop.ojuny.console.millennium.name == "ojuny-console";
-
-    # INVENTORY: options.28.1
-    "options.28.1" = (opts [ ]).desktop.ojuny.console.millennium.accent == null;
 
     # INVENTORY: options.29.1
     "options.29.1" = (opts [ ]).desktop.ojuny.console.settings.enable == false;
@@ -1210,60 +1098,15 @@ let
         }
       ]).programs.steam.package.pname == "hello";
 
-    # INVENTORY: nixos.8.3
-    "nixos.8.3" =
-      (nixos [
-        unfree
-        (console {
-          enable = true;
-          millennium.enable = true;
-          steam.package = null;
-        })
-      ]).programs.steam.package.drvPath == referenceMillennium.programs.steam.package.drvPath;
-
     # INVENTORY: nixos.8.4
     "nixos.8.4" =
       (nixos [
         unfree
         (console {
           enable = true;
-          millennium.enable = false;
           steam.package = null;
         })
       ]).programs.steam.package.pname == "steam";
-
-    # INVENTORY: nixos.8.5
-    "nixos.8.5" =
-      let
-        on = nixos [
-          unfree
-          (console {
-            enable = true;
-            millennium.enable = true;
-          })
-        ];
-        off = nixos [
-          unfree
-          (console {
-            enable = true;
-            millennium.enable = false;
-          })
-        ];
-      in
-      builtins.length on.nixpkgs.overlays == builtins.length off.nixpkgs.overlays + 1;
-
-    # INVENTORY: nixos.8.6
-    "nixos.8.6" =
-      (nixos [
-        unfree
-        {
-          desktop.ojuny.console = {
-            enable = true;
-            millennium.enable = true;
-          };
-          programs.steam.package = fakeSteam;
-        }
-      ]).programs.steam.package.pname == "hello";
 
     # INVENTORY: nixos.9.1
     "nixos.9.1" =
@@ -1508,90 +1351,6 @@ let
         })
       ]).services.logind.settings.Login.HandleLidSwitch == "poweroff";
 
-    # INVENTORY: nixos.15.1
-    "nixos.15.1" =
-      let
-        combos = lib.cartesianProduct {
-          enable = [
-            true
-            false
-          ];
-          millenniumEnable = [
-            true
-            false
-          ];
-          theme = [
-            true
-            false
-          ];
-        };
-        fixture =
-          combo:
-          console {
-            inherit (combo) enable;
-            millennium = {
-              enable = combo.millenniumEnable;
-              theme = combo.theme;
-            };
-          };
-      in
-      lib.all (
-        combo:
-        let
-          service =
-            (nixos [
-              unfree
-              (fixture combo)
-            ]).systemd.user.services
-              ? ojuny-console-theme;
-        in
-        service == (combo.enable && combo.millenniumEnable && combo.theme)
-      ) combos;
-
-    # INVENTORY: nixos.15.2
-    "nixos.15.2" =
-      let
-        unit =
-          (nixos [
-            unfree
-            (console {
-              enable = true;
-              millennium.enable = true;
-            })
-          ]).systemd.user.services.ojuny-console-theme;
-      in
-      unit.wantedBy == [ "default.target" ] && unit.before == [ "graphical-session.target" ];
-
-    # INVENTORY: nixos.15.3
-    "nixos.15.3" =
-      let
-        unit =
-          (nixos [
-            unfree
-            (console {
-              enable = true;
-              millennium.enable = true;
-            })
-          ]).systemd.user.services.ojuny-console-theme;
-      in
-      unit.serviceConfig.Type == "oneshot" && unit.serviceConfig.RemainAfterExit == true;
-
-    # INVENTORY: nixos.15.5
-    "nixos.15.5" =
-      let
-        triggers =
-          (nixos [
-            unfree
-            (console {
-              enable = true;
-              millennium.enable = true;
-            })
-          ]).systemd.user.services.ojuny-console-theme.restartTriggers;
-      in
-      builtins.length triggers == 2
-      && lib.any (trigger: lib.hasInfix "ojuny-console-theme-" (toString trigger)) triggers
-      && lib.any (trigger: packageName trigger == "ojuny-console-theme-service") triggers;
-
     # INVENTORY: nixos.16.1
     "nixos.16.1" =
       hasPackage "ojuny-console-settings"
@@ -1817,20 +1576,6 @@ let
       in
       lib.elem "gamescope" names && lib.elem "steam" names;
 
-    # INVENTORY: home.2.2
-    "home.2.2" =
-      let
-        h = hm [
-          (console {
-            enable = true;
-            millennium.enable = true;
-            steam.package = null;
-          })
-        ];
-      in
-      builtins.any (package: package.drvPath == millenniumPackage.drvPath) h.home.packages
-      && !(builtins.any (package: package.drvPath == hmPkgs.steam.drvPath) h.home.packages);
-
     # INVENTORY: home.2.3
     "home.2.3" =
       let
@@ -1839,12 +1584,11 @@ let
             (hm [
               (console {
                 enable = true;
-                millennium.enable = true;
                 steam.package = pkgs.hello;
               })
             ]).home.packages;
       in
-      lib.elem "hello" names && !(lib.elem "steam" names) && !(lib.elem "millennium-steam" names);
+      lib.elem "hello" names && !(lib.elem "steam" names);
 
     # INVENTORY: home.2.4
     "home.2.4" =
@@ -1946,81 +1690,6 @@ let
 
     # INVENTORY: home.4.3
     "home.4.3" = (hm [ (console { enable = true; }) ]).home.sessionVariables.NIXOS_OZONE_WL == "1";
-
-    # INVENTORY: home.5.1
-    "home.5.1" =
-      let
-        fixture =
-          enableTheme:
-          console {
-            enable = true;
-            millennium.enable = true;
-            millennium.theme = enableTheme;
-          };
-      in
-      lib.all
-        (
-          theme:
-          let
-            service = (hm [ (fixture theme) ]).systemd.user.services ? ojuny-console-theme;
-          in
-          service == theme
-        )
-        [
-          true
-          false
-        ]
-      && !(
-        (hm [
-          (console {
-            enable = true;
-            millennium.enable = false;
-            millennium.theme = true;
-          })
-        ]).systemd.user.services
-          ? ojuny-console-theme
-      );
-
-    # INVENTORY: home.5.2
-    "home.5.2" =
-      let
-        unit =
-          (hm [
-            (console {
-              enable = true;
-              millennium.enable = true;
-            })
-          ]).systemd.user.services.ojuny-console-theme;
-      in
-      unit.Unit.Before == [ "graphical-session.target" ] && unit.Install.WantedBy == [ "default.target" ];
-
-    # INVENTORY: home.5.3
-    "home.5.3" =
-      let
-        unit =
-          (hm [
-            (console {
-              enable = true;
-              millennium.enable = true;
-            })
-          ]).systemd.user.services.ojuny-console-theme;
-      in
-      lib.any (
-        argument: lib.hasInfix "ojuny-console-theme-service" (toString argument)
-      ) unit.Service.ExecStart;
-
-    # INVENTORY: home.5.4
-    "home.5.4" =
-      !(
-        (hm [
-          (console {
-            enable = true;
-            millennium.enable = false;
-            millennium.theme = true;
-          })
-        ]).systemd.user.services
-          ? ojuny-console-theme
-      );
 
     # INVENTORY: home.6.1
     "home.6.1" =
@@ -2258,78 +1927,6 @@ let
       in
       session.providedSessions == [ "console" ];
 
-    # ------------------------------------------------------------------ theme
-    # INVENTORY: theme.1.1
-    "theme.1.1" =
-      let
-        fixture = builtins.listToAttrs (
-          map (key: {
-            name = key;
-            value = "000000";
-          }) colorLib.keys
-        );
-      in
-      builtins.attrNames (colorLib.fromStylix fixture) == colorLib.keys;
-
-    # INVENTORY: theme.1.2
-    "theme.1.2" =
-      let
-        fixture = builtins.listToAttrs (
-          map (key: {
-            name = key;
-            value = if key == "base00" then "1a1b26" else "000000";
-          }) colorLib.keys
-        );
-      in
-      (colorLib.fromStylix fixture).base00 == "#1a1b26";
-
-    # INVENTORY: theme.1.3
-    "theme.1.3" =
-      let
-        n = nixos [
-          unfree
-          (console {
-            enable = true;
-            millennium.enable = true;
-          })
-        ];
-        h = hm [
-          (console {
-            enable = true;
-            millennium.enable = true;
-          })
-        ];
-        nService = n.systemd.user.services.ojuny-console-theme.serviceConfig.ExecStart;
-        hService = builtins.head h.systemd.user.services.ojuny-console-theme.Service.ExecStart;
-      in
-      runCheck "theme.1.3" ''
-        grep -F '${expectedTheme}' ${nService}
-        grep -F '${expectedTheme}' ${hService}
-        grep -F -- '--SystemAccentColor: #7aa2f7' ${expectedTheme}/share/millennium/themes/ojuny-console/bigpicture.custom.css
-        grep -F -- '--SystemAccentColor: #7aa2f7' ${expectedTheme}/share/millennium/themes/ojuny-console/webkit.css
-        touch $out
-      '';
-
-    # INVENTORY: theme.1.4
-    "theme.1.4" = colorLib.palette == defaults.palette;
-
-    # INVENTORY: theme.6.4
-    "theme.6.4" =
-      let
-        other = (
-          (pkgs.callPackage ../../packages/millennium-theme { }) {
-            name = "other";
-            colors = colorLib.palette;
-            accent = null;
-          }
-        );
-      in
-      runCheck "theme.6.4" ''
-        test -d ${other}/share/millennium/themes/other
-        test ! -e ${other}/share/millennium/themes/ojuny-console
-        touch $out
-      '';
-
     # --------------------------------------------------------------- settings
     # INVENTORY: settings.25.4
     "settings.25.4" = runCheck "settings.25.4" ''
@@ -2375,64 +1972,6 @@ let
           ]).home.packages;
       in
       lib.any (package: package.drvPath == expectedSettings.drvPath) packages;
-
-    # INVENTORY: integration.2.1
-    "integration.2.1" =
-      let
-        on = nixos [
-          unfree
-          (console {
-            enable = true;
-            millennium.enable = true;
-          })
-        ];
-        off = nixos [
-          unfree
-          (console {
-            enable = true;
-            millennium.enable = false;
-          })
-        ];
-      in
-      builtins.length on.nixpkgs.overlays == builtins.length off.nixpkgs.overlays + 1;
-
-    # INVENTORY: integration.2.2
-    "integration.2.2" =
-      let
-        h = hm [
-          (console {
-            enable = true;
-            millennium.enable = true;
-          })
-        ];
-        selected = builtins.filter (package: package.drvPath == millenniumPackage.drvPath) h.home.packages;
-      in
-      builtins.length selected == 1;
-
-    # INVENTORY: integration.2.3
-    "integration.2.3" =
-      let
-        n = nixos [
-          unfree
-          (console {
-            enable = true;
-            millennium.enable = true;
-            steam.package = null;
-          })
-        ];
-        h = hm [
-          (console {
-            enable = true;
-            millennium.enable = true;
-            steam.package = null;
-          })
-        ];
-      in
-      n.programs.steam.package.drvPath == referenceMillennium.programs.steam.package.drvPath
-      && builtins.any (package: package.drvPath == millenniumPackage.drvPath) h.home.packages;
-
-    # INVENTORY: integration.2.4
-    "integration.2.4" = builtins.isFunction self.inputs.millennium.overlays.default;
   };
 in
 builtins.mapAttrs (id: value: if builtins.isBool value then check id value else value) allChecks
