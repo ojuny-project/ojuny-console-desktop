@@ -134,19 +134,19 @@ in
       width = mkOption {
         type = types.ints.between 0 16384;
         default = 0;
-        description = "Gamescope output width. Zero uses the display mode.";
+        description = "Gamescope nested width. Zero uses the output width.";
       };
 
       height = mkOption {
         type = types.ints.between 0 16384;
         default = 0;
-        description = "Gamescope output height. Zero uses the display mode.";
+        description = "Gamescope nested height. Zero uses the output height.";
       };
 
       refresh = mkOption {
         type = types.ints.between 0 1000;
         default = 0;
-        description = "Gamescope refresh rate. Zero uses the display mode.";
+        description = "Gamescope nested refresh rate and preferred output refresh. Zero uses the display mode.";
       };
 
       scaler = mkOption {
@@ -189,7 +189,7 @@ in
       forceWindowsFullscreen = mkOption {
         type = types.bool;
         default = true;
-        description = "Force windows inside gamescope to the full output size.";
+        description = "Force windows inside gamescope to the full nested display size.";
       };
 
       immediateFlips = mkOption {

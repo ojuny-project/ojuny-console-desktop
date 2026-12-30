@@ -44,11 +44,11 @@ in
       (toString display.hdrItmTargetNits)
     ]
     ++ lib.optionals (display.width > 0) [
-      "-W"
+      "-w"
       (toString display.width)
     ]
     ++ lib.optionals (display.height > 0) [
-      "-H"
+      "-h"
       (toString display.height)
     ]
     ++ lib.optionals (display.refresh > 0) [

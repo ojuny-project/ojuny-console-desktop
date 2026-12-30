@@ -42,9 +42,9 @@ enabled. With auto-login off the greeter lists the console session.
 | `display.hdrSdrContentNits` | int | `400` | Add `--hdr-sdr-content-nits` when not `400`. |
 | `display.hdrItmSdrNits` | int | `100` | Add `--hdr-itm-sdr-nits` when not `100`. |
 | `display.hdrItmTargetNits` | int | `1000` | Add `--hdr-itm-target-nits` when not `1000`. |
-| `display.width` | int | `0` | Add `-W` when greater than zero. Zero uses the display mode. |
-| `display.height` | int | `0` | Add `-H` when greater than zero. Zero uses the display mode. |
-| `display.refresh` | int | `0` | Add `-r` when greater than zero. Zero uses the display mode. |
+| `display.width` | int | `0` | Add `-w` when greater than zero. Zero uses the output width. |
+| `display.height` | int | `0` | Add `-h` when greater than zero. Zero uses the output height. |
+| `display.refresh` | int | `0` | Add `-r` when greater than zero. Sets the nested refresh rate and preferred output refresh; zero uses the display mode. |
 | `display.scaler` | enum | `"auto"` | Add `-S` when not `auto`. |
 | `display.filter` | enum | `"linear"` | Add `-F` when not `linear`. |
 | `display.sharpness` | int | `2` | Add `--sharpness` when not `2`. |
@@ -55,8 +55,12 @@ enabled. With auto-login off the greeter lists the console session.
 | `display.forceOrientation` | enum | `"normal"` | Add `--force-orientation` when not `normal`. |
 
 HDR, VRR, tone mapping and gamut depend on the GPU, kernel, Mesa and the
-display. The options only pass the gamescope flags. `session.extraGamescopeArgs`
-remains the raw fallback for flags without a typed option.
+display. The options only pass the gamescope flags. `display.width` and
+`display.height` set the nested game resolution; the gamescope output uses the
+selected display mode, so `-S`, `-F` and `--sharpness` scale from the nested
+resolution when they differ. `session.extraGamescopeArgs` remains the raw
+fallback for flags without a typed option, including explicit `-W` and `-H`
+output overrides.
 
 ## Audio
 

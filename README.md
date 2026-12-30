@@ -23,8 +23,9 @@ used by the console template.
 
 The session exposes typed gamescope display, rendering and input options under
 `desktop.ojuny.console.display.*` and `desktop.ojuny.console.input.*`, including
-HDR, VRR, resolution, refresh rate, touch mode, XKB layout and controller
-compatibility. `session.extraGamescopeArgs` remains the raw fallback.
+HDR, VRR, nested game resolution, refresh rate, touch mode, XKB layout and
+controller compatibility. The gamescope output follows the display mode.
+`session.extraGamescopeArgs` remains the raw fallback.
 
 ## Requirements
 
